@@ -42,20 +42,15 @@ export default defineConfig({
     outDir: resolve(__dirname, 'release'),
     emptyOutDir: true,
     rollupOptions: {
+      // input: {
+      //   main: resolve(__dirname, 'src/alu8testcircuit.html'),
+      // },
       output: {
-        entryFileNames: 'assets/[name].js',
+        entryFileNames: 'assets/main.js',
         assetFileNames: 'assets/[name].[ext]',
       },
     },
     assetsInlineLimit: 8192,
-  },
-  worker: {
-    rollupOptions: {
-      output: {
-        entryFileNames: 'assets/[name].js',
-        assetFileNames: 'assets/[name].[ext]',
-      },
-    },
   },
   plugins: [
     htmlMinifier({
