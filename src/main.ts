@@ -1,5 +1,3 @@
-///<reference path="./decl/simcirjs.d.ts" />
-
 import {simcir} from 'simcirjs'
 import './nandonly'
 

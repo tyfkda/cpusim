@@ -240,7 +240,7 @@ const createSwitchFactory = function(type: string) {
   }
 }
 
-const createLogicGateFactory = function(op: Function, out: Function, draw: (g: Graphic, x: number, y: number, width: number, height: number) => void) {
+const createLogicGateFactory = function(op: (arg1: any, arg2: any) => any, out: (arg1: any) => any, draw: (g: Graphic, x: number, y: number, width: number, height: number) => void) {
   return function(device: any) {
     const numInputs = (op == null)? 1 :
         Math.max(2, device.deviceDef.numInputs || 2)
@@ -288,7 +288,7 @@ const createLogicGateFactory = function(op: Function, out: Function, draw: (g: G
 // register direct current source
 $s.registerDevice('DC', function(device: any) {
   device.addOutput()
-  device.getOutputs()[0].setValue(onValue);  // Enable DC on default.
+  device.getOutputs()[0].setValue(onValue)  // Enable DC on default.
   const super_createUI = device.createUI
   device.createUI = function() {
     super_createUI()
