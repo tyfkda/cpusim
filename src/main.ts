@@ -43,7 +43,36 @@ function drawNOR(g: any, x: number, y: number, width: number, height: number) {
   g.drawCircle(x + width, y + height / 2, 2)
 }
 
-const kDevices: any = [
+type DeviceRef = {
+  type: string
+  id: string
+  x: number
+  y: number
+  label: string
+  state?: object
+  inPort?: object
+}
+type Connector = {
+  from: string
+  to: string
+}
+type ToolboxElem = {type: string}
+type Device = {
+  name: string
+  toolbox?: Array<ToolboxElem>
+  width?: number
+  height?: number
+  chipWidth?: number
+  halfPitch?: boolean
+  draw?: (g: any, x: number, y: number, width: number, height: number) => void
+  noRender?: boolean
+  noRegister?: boolean
+  noToolbox?: boolean
+  devices: Array<DeviceRef>
+  connectors: Array<Connector>
+}
+
+const kDevices: Array<Device> = [
   // NAND
   {
     name: 'NAND',
@@ -77,7 +106,7 @@ const kDevices: any = [
     // Custom draw
     chipWidth: 2,
     draw: drawNOT,
-    devices:[
+    "devices":[
       {"type":"DC","id":"dev0","x":16,"y":24,"label":"DC"},
       {"type":"Toggle","id":"dev1","x":64,"y":24,"label":"Toggle","state":{"on":false}},
       {"type":"In","id":"dev2","x":112,"y":24,"label":""},
@@ -85,7 +114,7 @@ const kDevices: any = [
       {"type":"Out","id":"dev4","x":208,"y":24,"label":""},
       {"type":"LED","id":"dev5","x":256,"y":24,"label":"LED"}
     ],
-    connectors:[
+    "connectors":[
       {"from":"dev1.in0","to":"dev0.out0"},
       {"from":"dev2.in0","to":"dev1.out0"},
       {"from":"dev3.in0","to":"dev2.out0"},
@@ -1217,9 +1246,9 @@ const kDevices: any = [
     ],
   },
 
-  // Final
-  {
-  },
+  // // Final
+  // {
+  // },
 ]
 
 window.addEventListener('load', () => {
