@@ -31,6 +31,11 @@ import {
   RsffDevice,
   DffDevice,
   BitDevice,
+  Register8Device,
+  RAM2Device,
+  RAM4Device,
+  RAM8Device,
+  RAM16Device,
 } from './device'
 
 const kDevices: Array<Device> = [
@@ -64,6 +69,11 @@ const kDevices: Array<Device> = [
   RsffDevice,
   DffDevice,
   BitDevice,
+  Register8Device,
+  RAM2Device,
+  RAM4Device,
+  RAM8Device,
+  RAM16Device,
 
   // Edit.
   {
