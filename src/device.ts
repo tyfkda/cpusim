@@ -8,6 +8,9 @@ export type DeviceRef = {
   label: string
   state?: object
   inPort?: object
+
+  // Other settings.
+  [key: string]: any
 }
 export type Connector = {
   from: string
@@ -1031,6 +1034,7 @@ export const AluDevice: Device = {
   name: 'ALU',
   width: 900,
   height: 500,
+  noRender: true,
   "devices":[
     {"type":"CZeroFlip16","id":"dev0","x":96,"y":64,"label":"CZeroFlip16"},
     {"type":"Or8Way","id":"dev1","x":528,"y":264,"label":"Or8Way"},

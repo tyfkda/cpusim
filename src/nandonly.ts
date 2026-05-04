@@ -455,3 +455,166 @@ $s.registerDevice('BusOut', function(device: any) {
     }
   }
 })
+
+$s.registerDevice('Register', function(device: any) {
+  const dataWidth = device.deviceDef.dataWidth ?? 8
+
+  device.addInput('In')
+  device.addInput('load')
+  device.addInput('CLK')
+  device.addOutput()
+
+  const unit = $s.unit
+  const super_getSize = device.getSize
+  device.getSize = function() {
+    var size = super_getSize()
+    return {width: unit * 4, height: size.height}
+  }
+
+  const InIdx = 0
+  const LoadIdx = 1
+  const ClkIdx = 2
+
+  const extractValue = (vals?: Array<any>) => {
+    let value = 0
+    if (vals != null) {
+      for (let i = 0; i < vals.length; ++i) {
+        const v = isHot(vals[i]) ? 1 : 0
+        value |= v << i
+      }
+    }
+    return value
+  }
+
+  const inputs = device.getInputs()
+  const outputs = device.getOutputs()
+  let value = 0 | 0
+  let prevclk = 1
+  const valueArray = Array(dataWidth).fill(null)
+  device.$ui.on('inputValueChange', function() {
+    const val = inputs[InIdx].getValue()
+    const load = intValue(inputs[LoadIdx].getValue())
+    const CLK = intValue(inputs[ClkIdx].getValue())
+    if (load && CLK && !prevclk) {
+      value = extractValue(val)
+      outputs[0].setValue(val)
+    } else {
+      for (let i = 0; i < dataWidth; ++i)
+        valueArray[i] = (value & (1 << i)) !== 0 ? 1 : null
+      outputs[0].setValue(valueArray)
+    }
+    prevclk = CLK
+  })
+  const super_createUI = device.createUI
+  device.createUI = function() {
+    super_createUI()
+    // const size = device.getSize()
+    // const g = $s.graphics(device.$ui)
+    // g.attr['class'] = 'simcir-basicset-symbol'
+    // draw(g,
+    //      (size.width - unit) / 2,
+    //      (size.height - unit) / 2,
+    //      unit, unit)
+    // if (op != null) {
+      device.doc = {
+        params: [
+          {name: 'numInputs', type: 'number',
+            defaultValue: 2,
+            description: 'number of inputs.'}
+        ],
+        code: `{"type":"${device.deviceDef.type}","numInputs":2}`
+      }
+    // }
+  }
+})
+
+$s.registerDevice('RAM', function(device: any) {
+  const dataWidth = device.deviceDef.dataWidth ?? 8
+  const sizeBit = device.deviceDef.sizeBits ?? 8
+
+  device.halfPitch = true
+  device.addInput('In')
+  for (let i = 0; i < sizeBit; ++i)
+    device.addInput(`adr${i}`)
+  device.addInput('load')
+  device.addInput('CLK')
+  device.addOutput()
+
+  const unit = $s.unit
+  const super_getSize = device.getSize
+  device.getSize = function() {
+    var size = super_getSize()
+    return {width: unit * 4, height: size.height}
+  }
+
+  const InIdx = 0
+  const AdrIdx = 1
+  const LoadIdx = sizeBit + 1
+  const ClkIdx = sizeBit + 2
+
+  const ram = (dataWidth <=  8 ? new  Uint8Array(1 << sizeBit) :
+               dataWidth <= 16 ? new Uint16Array(1 << sizeBit) :
+               dataWidth <= 32 ? new Uint32Array(1 << sizeBit) : Array(1 << sizeBit).fill(0))
+  if (device.deviceDef.initializer != null) {
+    device.deviceDef.initializer(ram)
+  }
+
+  const getAddress = (inputs: Array<any>) => {
+    let adr = 0
+    for (let i = 0; i < sizeBit; ++i) {
+      const v = intValue(inputs[i + AdrIdx].getValue())
+      adr |= v << i
+    }
+    return adr
+  }
+  const extractValue = (vals?: Array<any>) => {
+    let value = 0
+    if (vals != null) {
+      for (let i = 0; i < vals.length; ++i) {
+        const v = isHot(vals[i]) ? 1 : 0
+        value |= v << i
+      }
+    }
+    return value
+  }
+
+  const inputs = device.getInputs()
+  const outputs = device.getOutputs()
+  let prevclk = 1
+  device.$ui.on('inputValueChange', function() {
+    const val = inputs[InIdx].getValue()
+    const adr = getAddress(inputs)
+    const load = intValue(inputs[LoadIdx].getValue())
+    const CLK = intValue(inputs[ClkIdx].getValue())
+    if (load && CLK && !prevclk) {
+      ram[adr] = extractValue(val)
+      outputs[0].setValue(val)
+    } else {
+      const v = ram[adr]
+      const outs = [...Array(dataWidth)].map((_, i) => (v & (1 << i)) !== 0 ? 1 : null)
+      outputs[0].setValue(outs)
+    }
+    prevclk = CLK
+  })
+  const super_createUI = device.createUI
+  device.createUI = function() {
+    super_createUI()
+    // const size = device.getSize()
+    // const g = $s.graphics(device.$ui)
+    // g.attr['class'] = 'simcir-basicset-symbol'
+    // draw(g,
+    //      (size.width - unit) / 2,
+    //      (size.height - unit) / 2,
+    //      unit, unit)
+    // if (op != null) {
+      device.doc = {
+        params: [
+          {name: 'numInputs', type: 'number',
+            defaultValue: 2,
+            description: 'number of inputs.'}
+        ],
+        code: `{"type":"${device.deviceDef.type}","numInputs":2}`
+      }
+    // }
+  }
+})
