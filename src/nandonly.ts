@@ -168,14 +168,10 @@ const createSwitchFactory = function(type: string) {
       return type == 'Toggle'? { on : on } : null
     }
 
-    device.$ui.on('inputValueChange', function() {
-      if (on) {
-        out1.setValue(in1.getValue() )
-      }
-    })
     const updateOutput = function() {
-      out1.setValue(on? in1.getValue() : null)
+      out1.setValue(on? (in1.getOutput() != null ? in1.getValue() : 1) : null)
     }
+    device.$ui.on('inputValueChange', updateOutput)
     updateOutput()
 
     const super_createUI = device.createUI
