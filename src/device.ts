@@ -74,6 +74,78 @@ export function drawNOR(g: any, x: number, y: number, width: number, height: num
   g.drawCircle(x + width, y + height / 2, 2)
 }
 
+// Split: 16 -> 8x2
+export const SplitWord: Device = {
+  name: 'SplitWord',
+  height: 200,
+  noRender: true,
+  "devices":[
+    {"type":"In","id":"dev0","x":32,"y":72,"label":"in"},
+    {"type":"BusIn","numOutputs":16,"label":"BusIn16","id":"dev1","x":88,"y":24},
+    {"type":"BusOut","id":"dev2","x":136,"y":24,"label":"BusOut"},
+    {"type":"BusOut","id":"dev3","x":136,"y":88,"label":"BusOut"},
+    {"type":"Out","id":"dev4","x":208,"y":48,"label":"l"},
+    {"type":"Out","id":"dev5","x":208,"y":104,"label":"h"}
+  ],
+  "connectors":[
+    {"from":"dev1.in0","to":"dev0.out0"},
+    {"from":"dev2.in0","to":"dev1.out0"},
+    {"from":"dev2.in1","to":"dev1.out1"},
+    {"from":"dev2.in2","to":"dev1.out2"},
+    {"from":"dev2.in3","to":"dev1.out3"},
+    {"from":"dev2.in4","to":"dev1.out4"},
+    {"from":"dev2.in5","to":"dev1.out5"},
+    {"from":"dev2.in6","to":"dev1.out6"},
+    {"from":"dev2.in7","to":"dev1.out7"},
+    {"from":"dev3.in0","to":"dev1.out8"},
+    {"from":"dev3.in1","to":"dev1.out9"},
+    {"from":"dev3.in2","to":"dev1.out10"},
+    {"from":"dev3.in3","to":"dev1.out11"},
+    {"from":"dev3.in4","to":"dev1.out12"},
+    {"from":"dev3.in5","to":"dev1.out13"},
+    {"from":"dev3.in6","to":"dev1.out14"},
+    {"from":"dev3.in7","to":"dev1.out15"},
+    {"from":"dev4.in0","to":"dev2.out0"},
+    {"from":"dev5.in0","to":"dev3.out0"}
+  ]
+}
+
+// Join: 8x2 -> 16
+export const JoinByte: Device = {
+  name: 'JoinByte',
+  height:200,
+  noRender: true,
+  "devices":[
+    {"type":"BusOut","numInputs":16,"label":"BusOut16","id":"dev0","x":136,"y":24},
+    {"type":"BusIn","id":"dev1","x":88,"y":24,"label":"BusIn"},
+    {"type":"BusIn","id":"dev2","x":88,"y":88,"label":"BusIn"},
+    {"type":"Out","id":"dev3","x":208,"y":80,"label":"Out"},
+    {"type":"In","id":"dev4","x":32,"y":48,"label":"inL"},
+    {"type":"In","id":"dev5","x":32,"y":104,"label":"InH"}
+  ],
+  "connectors":[
+    {"from":"dev0.in0","to":"dev1.out0"},
+    {"from":"dev0.in1","to":"dev1.out1"},
+    {"from":"dev0.in2","to":"dev1.out2"},
+    {"from":"dev0.in3","to":"dev1.out3"},
+    {"from":"dev0.in4","to":"dev1.out4"},
+    {"from":"dev0.in5","to":"dev1.out5"},
+    {"from":"dev0.in6","to":"dev1.out6"},
+    {"from":"dev0.in7","to":"dev1.out7"},
+    {"from":"dev0.in8","to":"dev2.out0"},
+    {"from":"dev0.in9","to":"dev2.out1"},
+    {"from":"dev0.in10","to":"dev2.out2"},
+    {"from":"dev0.in11","to":"dev2.out3"},
+    {"from":"dev0.in12","to":"dev2.out4"},
+    {"from":"dev0.in13","to":"dev2.out5"},
+    {"from":"dev0.in14","to":"dev2.out6"},
+    {"from":"dev0.in15","to":"dev2.out7"},
+    {"from":"dev1.in0","to":"dev4.out0"},
+    {"from":"dev2.in0","to":"dev5.out0"},
+    {"from":"dev3.in0","to":"dev0.out0"}
+  ]
+}
+
 // NOT
 export const NotDevice: Device = {
   name: 'NOT',
@@ -223,12 +295,12 @@ export const MuxDevice: Device = {
   name: 'Mux',
   height: 200,
   "devices":[
-    {"type":"Toggle","id":"dev0","x":64,"y":24,"label":"a","state":{"on":true}},
-    {"type":"In","id":"dev1","x":112,"y":24,"label":""},
-    {"type":"Toggle","id":"dev2","x":64,"y":72,"label":"b","state":{"on":false}},
-    {"type":"In","id":"dev3","x":112,"y":72,"label":""},
-    {"type":"Toggle","id":"dev4","x":64,"y":120,"label":"sel","state":{"on":false}},
-    {"type":"In","id":"dev5","x":112,"y":120,"label":""},
+    {"type":"Toggle","id":"dev0","x":64,"y":24,"label":"Toggle","state":{"on":true}},
+    {"type":"In","id":"dev1","x":112,"y":24,"label":"a"},
+    {"type":"Toggle","id":"dev2","x":64,"y":72,"label":"Toggle","state":{"on":false}},
+    {"type":"In","id":"dev3","x":112,"y":72,"label":"b"},
+    {"type":"Toggle","id":"dev4","x":64,"y":120,"label":"Toggle","state":{"on":false}},
+    {"type":"In","id":"dev5","x":112,"y":120,"label":"sel"},
     {"type":"NOT","id":"dev6","x":184,"y":40,"label":"NOT"},
     {"type":"AND","id":"dev7","x":232,"y":24,"label":"AND"},
     {"type":"AND","id":"dev8","x":232,"y":72,"label":"AND"},
@@ -256,30 +328,30 @@ export const MuxDevice: Device = {
 export const DMuxDevice: Device = {
   name: 'DMux',
   "devices":[
-    {"type":"In","id":"dev0","x":112,"y":24,"label":""},
-    {"type":"Toggle","id":"dev1","x":64,"y":72,"label":"sel","state":{"on":false}},
-    {"type":"In","id":"dev2","x":112,"y":72,"label":""},
-    {"type":"Toggle","id":"dev3","x":64,"y":24,"label":"in","state":{"on":true}},
-    {"type":"AND","id":"dev4","x":208,"y":24,"label":"AND"},
-    {"type":"AND","id":"dev5","x":208,"y":72,"label":"AND"},
-    {"type":"Out","id":"dev6","x":256,"y":24,"label":""},
-    {"type":"LED","id":"dev7","x":304,"y":24,"label":"LED"},
-    {"type":"Out","id":"dev8","x":256,"y":72,"label":""},
-    {"type":"LED","id":"dev9","x":304,"y":72,"label":"LED"},
-    {"type":"NOT","id":"dev10","x":160,"y":48,"label":"NOT"}
+    {"type":"AND","id":"dev0","x":208,"y":24,"label":"AND"},
+    {"type":"AND","id":"dev1","x":208,"y":72,"label":"AND"},
+    {"type":"Out","id":"dev2","x":256,"y":24,"label":"a"},
+    {"type":"LED","id":"dev3","x":304,"y":24,"label":"LED"},
+    {"type":"Out","id":"dev4","x":256,"y":72,"label":"b"},
+    {"type":"LED","id":"dev5","x":304,"y":72,"label":"LED"},
+    {"type":"NOT","id":"dev6","x":160,"y":48,"label":"NOT"},
+    {"type":"Toggle","id":"dev7","x":64,"y":24,"label":"Toggle","state":{"on":true}},
+    {"type":"In","id":"dev8","x":112,"y":24,"label":"in"},
+    {"type":"Toggle","id":"dev9","x":64,"y":72,"label":"Toggle","state":{"on":false}},
+    {"type":"In","id":"dev10","x":112,"y":72,"label":"sel"}
   ],
   "connectors":[
-    {"from":"dev0.in0","to":"dev3.out0"},
-    {"from":"dev2.in0","to":"dev1.out0"},
-    {"from":"dev4.in0","to":"dev0.out0"},
-    {"from":"dev4.in1","to":"dev10.out0"},
-    {"from":"dev5.in0","to":"dev0.out0"},
-    {"from":"dev5.in1","to":"dev2.out0"},
-    {"from":"dev6.in0","to":"dev4.out0"},
-    {"from":"dev7.in0","to":"dev6.out0"},
-    {"from":"dev8.in0","to":"dev5.out0"},
-    {"from":"dev9.in0","to":"dev8.out0"},
-    {"from":"dev10.in0","to":"dev2.out0"}
+    {"from":"dev0.in0","to":"dev8.out0"},
+    {"from":"dev0.in1","to":"dev6.out0"},
+    {"from":"dev1.in0","to":"dev8.out0"},
+    {"from":"dev1.in1","to":"dev10.out0"},
+    {"from":"dev2.in0","to":"dev0.out0"},
+    {"from":"dev3.in0","to":"dev2.out0"},
+    {"from":"dev4.in0","to":"dev1.out0"},
+    {"from":"dev5.in0","to":"dev4.out0"},
+    {"from":"dev6.in0","to":"dev10.out0"},
+    {"from":"dev8.in0","to":"dev7.out0"},
+    {"from":"dev10.in0","to":"dev9.out0"}
   ]
 }
 
@@ -446,19 +518,21 @@ export const Not16Device: Device = {
   chipWidth: 2,
   draw: drawNOT,
   "devices":[
-    {"type":"Not8","id":"dev0","x":72,"y":24,"label":"Not8"},
-    {"type":"In","id":"dev1","x":24,"y":24,"label":""},
-    {"type":"Out","id":"dev2","x":120,"y":24,"label":""},
-    {"type":"Not8","id":"dev3","x":72,"y":64,"label":"Not8"},
-    {"type":"In","id":"dev4","x":24,"y":64,"label":""},
-    {"type":"Out","id":"dev5","x":120,"y":64,"label":""}
+    {"type":"In","id":"dev0","x":8,"y":40,"label":""},
+    {"type":"SplitWord","id":"dev1","x":80,"y":40,"label":"SplitWord"},
+    {"type":"Not8","id":"dev2","x":192,"y":16,"label":"Not8"},
+    {"type":"Not8","id":"dev3","x":192,"y":64,"label":"Not8"},
+    {"type":"JoinByte","id":"dev4","x":264,"y":40,"label":"JoinByte"},
+    {"type":"Out","id":"dev5","x":368,"y":40,"label":""}
   ],
   "connectors":[
-    {"from":"dev0.in0","to":"dev1.out0"},
-    {"from":"dev2.in0","to":"dev0.out0"},
-    {"from":"dev3.in0","to":"dev4.out0"},
-    {"from":"dev5.in0","to":"dev3.out0"}
-  ],
+    {"from":"dev1.in0","to":"dev0.out0"},
+    {"from":"dev2.in0","to":"dev1.out0"},
+    {"from":"dev3.in0","to":"dev1.out1"},
+    {"from":"dev4.in0","to":"dev2.out0"},
+    {"from":"dev4.in1","to":"dev3.out0"},
+    {"from":"dev5.in0","to":"dev4.out0"}
+  ]
 }
 
 // And16
@@ -470,23 +544,26 @@ export const And16Device: Device = {
   chipWidth: 2,
   draw: drawAND,
   "devices":[
-    {"type":"In","id":"dev0","x":16,"y":24,"label":""},
-    {"type":"And8","id":"dev1","x":80,"y":40,"label":"And8"},
-    {"type":"Out","id":"dev2","x":128,"y":40,"label":""},
-    {"type":"In","id":"dev3","x":24,"y":64,"label":""},
-    {"type":"In","id":"dev4","x":16,"y":104,"label":""},
-    {"type":"And8","id":"dev5","x":80,"y":120,"label":"And8"},
-    {"type":"Out","id":"dev6","x":128,"y":120,"label":""},
-    {"type":"In","id":"dev7","x":24,"y":144,"label":""}
+    {"type":"JoinByte","id":"dev0","x":264,"y":64,"label":"JoinByte"},
+    {"type":"Out","id":"dev1","x":368,"y":64,"label":""},
+    {"type":"And8","id":"dev2","x":192,"y":24,"label":"And8"},
+    {"type":"And8","id":"dev3","x":192,"y":96,"label":"And8"},
+    {"type":"SplitWord","id":"dev4","x":80,"y":40,"label":"SplitWord"},
+    {"type":"SplitWord","id":"dev5","x":80,"y":88,"label":"SplitWord"},
+    {"type":"In","id":"dev6","x":8,"y":40,"label":""},
+    {"type":"In","id":"dev7","x":8,"y":88,"label":""}
   ],
   "connectors":[
+    {"from":"dev0.in0","to":"dev2.out0"},
+    {"from":"dev0.in1","to":"dev3.out0"},
     {"from":"dev1.in0","to":"dev0.out0"},
-    {"from":"dev1.in1","to":"dev3.out0"},
-    {"from":"dev2.in0","to":"dev1.out0"},
-    {"from":"dev5.in0","to":"dev4.out0"},
-    {"from":"dev5.in1","to":"dev7.out0"},
-    {"from":"dev6.in0","to":"dev5.out0"}
-  ],
+    {"from":"dev2.in0","to":"dev4.out0"},
+    {"from":"dev2.in1","to":"dev5.out0"},
+    {"from":"dev3.in0","to":"dev4.out1"},
+    {"from":"dev3.in1","to":"dev5.out1"},
+    {"from":"dev4.in0","to":"dev6.out0"},
+    {"from":"dev5.in0","to":"dev7.out0"}
+  ]
 }
 
 // Or16
@@ -498,29 +575,32 @@ export const Or16Device: Device = {
   chipWidth: 2,
   draw: drawOR,
   "devices":[
-    {"type":"In","id":"dev0","x":16,"y":24,"label":""},
-    {"type":"Out","id":"dev1","x":128,"y":40,"label":""},
-    {"type":"In","id":"dev2","x":24,"y":64,"label":""},
-    {"type":"In","id":"dev3","x":16,"y":104,"label":""},
-    {"type":"Out","id":"dev4","x":128,"y":120,"label":""},
-    {"type":"In","id":"dev5","x":24,"y":144,"label":""},
-    {"type":"Or8","id":"dev6","x":80,"y":40,"label":"Or8"},
-    {"type":"Or8","id":"dev7","x":80,"y":120,"label":"Or8"}
+    {"type":"JoinByte","id":"dev0","x":264,"y":64,"label":"JoinByte"},
+    {"type":"Out","id":"dev1","x":368,"y":64,"label":""},
+    {"type":"Or8","id":"dev2","x":192,"y":24,"label":"Or8"},
+    {"type":"Or8","id":"dev3","x":192,"y":96,"label":"Or8"},
+    {"type":"SplitWord","id":"dev4","x":80,"y":40,"label":"SplitWord"},
+    {"type":"SplitWord","id":"dev5","x":80,"y":88,"label":"SplitWord"},
+    {"type":"In","id":"dev6","x":8,"y":40,"label":""},
+    {"type":"In","id":"dev7","x":8,"y":88,"label":""}
   ],
   "connectors":[
-    {"from":"dev1.in0","to":"dev6.out0"},
-    {"from":"dev4.in0","to":"dev7.out0"},
-    {"from":"dev6.in0","to":"dev0.out0"},
-    {"from":"dev6.in1","to":"dev2.out0"},
-    {"from":"dev7.in0","to":"dev3.out0"},
-    {"from":"dev7.in1","to":"dev5.out0"}
-  ],
+    {"from":"dev0.in0","to":"dev2.out0"},
+    {"from":"dev0.in1","to":"dev3.out0"},
+    {"from":"dev1.in0","to":"dev0.out0"},
+    {"from":"dev2.in0","to":"dev4.out0"},
+    {"from":"dev2.in1","to":"dev5.out0"},
+    {"from":"dev3.in0","to":"dev4.out1"},
+    {"from":"dev3.in1","to":"dev5.out1"},
+    {"from":"dev4.in0","to":"dev6.out0"},
+    {"from":"dev5.in0","to":"dev7.out0"}
+  ]
 }
 
 // Or8Way
 export const Or8WayDevice: Device = {
   name: 'Or8Way',
-  height: 400,
+  height: 200,
   noRender: true,
   // Custom draw
   chipWidth: 2,
@@ -533,7 +613,7 @@ export const Or8WayDevice: Device = {
     {"type":"OR","id":"dev4","x":184,"y":40,"label":"OR"},
     {"type":"OR","id":"dev5","x":184,"y":72,"label":"OR"},
     {"type":"OR","id":"dev6","x":232,"y":56,"label":"OR"},
-    {"type":"BusIn","id":"dev7","x":80,"y":40,"label":"a0-7"},
+    {"type":"BusIn","id":"dev7","x":80,"y":40,"label":"BusIn"},
     {"type":"In","id":"dev8","x":24,"y":56,"label":""},
     {"type":"Out","id":"dev9","x":280,"y":56,"label":""}
   ],
@@ -557,6 +637,31 @@ export const Or8WayDevice: Device = {
   ],
 }
 
+// Or16Way
+export const Or16WayDevice: Device = {
+  name: 'Or16Way',
+  noRender: true,
+  // Custom draw
+  chipWidth: 2,
+  draw: drawOR,
+  "devices":[
+    {"type":"In","id":"dev0","x":32,"y":48,"label":""},
+    {"type":"SplitWord","id":"dev1","x":104,"y":48,"label":"SplitWord"},
+    {"type":"Or8Way","id":"dev2","x":216,"y":24,"label":"Or8Way"},
+    {"type":"Or8Way","id":"dev3","x":216,"y":72,"label":"Or8Way"},
+    {"type":"OR","id":"dev4","x":272,"y":48,"label":"OR"},
+    {"type":"Out","id":"dev5","x":328,"y":48,"label":""}
+  ],
+  "connectors":[
+    {"from":"dev1.in0","to":"dev0.out0"},
+    {"from":"dev2.in0","to":"dev1.out0"},
+    {"from":"dev3.in0","to":"dev1.out1"},
+    {"from":"dev4.in0","to":"dev2.out0"},
+    {"from":"dev4.in1","to":"dev3.out0"},
+    {"from":"dev5.in0","to":"dev4.out0"}
+  ]
+}
+
 // Mux2Way8
 export const Mux2Way8Device = {
   name: 'Mux2Way8',
@@ -567,8 +672,8 @@ export const Mux2Way8Device = {
     {"type":"BusIn","id":"dev1","x":160,"y":40,"label":"BusIn"},
     {"type":"BusOut","id":"dev2","x":352,"y":192,"label":"BusOut"},
     {"type":"Out","id":"dev3","x":408,"y":216,"label":""},
-    {"type":"In","id":"dev4","x":96,"y":56,"label":""},
-    {"type":"In","id":"dev5","x":96,"y":160,"label":""},
+    {"type":"In","id":"dev4","x":96,"y":56,"label":"a"},
+    {"type":"In","id":"dev5","x":96,"y":160,"label":"b"},
     {"type":"Mux","id":"dev6","x":240,"y":32,"label":"Mux"},
     {"type":"Mux","id":"dev7","x":240,"y":80,"label":"Mux"},
     {"type":"Mux","id":"dev8","x":240,"y":128,"label":"Mux"},
@@ -618,6 +723,37 @@ export const Mux2Way8Device = {
   ]
 }
 
+// Mux2Way16
+export const Mux2Way16Device: Device = {
+  name: 'Mux2Way16',
+  height: 300,
+  noRender: true,
+  "devices":[
+    {"type":"Mux2Way8","id":"dev0","x":216,"y":40,"label":"Mux2Way8"},
+    {"type":"Mux2Way8","id":"dev1","x":216,"y":104,"label":"Mux2Way8"},
+    {"type":"In","id":"dev2","x":40,"y":96,"label":"b"},
+    {"type":"SplitWord","id":"dev3","x":104,"y":32,"label":"SplitWord"},
+    {"type":"SplitWord","id":"dev4","x":104,"y":96,"label":"SplitWord"},
+    {"type":"In","id":"dev5","x":40,"y":32,"label":"a"},
+    {"type":"JoinByte","id":"dev6","x":320,"y":80,"label":"JoinByte"},
+    {"type":"Out","id":"dev7","x":424,"y":80,"label":""},
+    {"type":"In","id":"dev8","x":40,"y":160,"label":"sel","inPort":{"fill":"#fcf"}}
+  ],
+  "connectors":[
+    {"from":"dev0.in0","to":"dev3.out0"},
+    {"from":"dev0.in1","to":"dev4.out0"},
+    {"from":"dev0.in2","to":"dev8.out0"},
+    {"from":"dev1.in0","to":"dev3.out1"},
+    {"from":"dev1.in1","to":"dev4.out1"},
+    {"from":"dev1.in2","to":"dev8.out0"},
+    {"from":"dev3.in0","to":"dev5.out0"},
+    {"from":"dev4.in0","to":"dev2.out0"},
+    {"from":"dev6.in0","to":"dev0.out0"},
+    {"from":"dev6.in1","to":"dev1.out0"},
+    {"from":"dev7.in0","to":"dev6.out0"}
+  ]
+}
+
 // Mux4Way8
 export const Mux4Way8Device: Device = {
   name: 'Mux4Way8',
@@ -625,28 +761,60 @@ export const Mux4Way8Device: Device = {
   halfPitch: true,
   noRender: true,
   "devices":[
-    {"type":"In","id":"dev0","x":104,"y":256,"label":"sel1","inPort":{"fill":"#fcf"}},
-    {"type":"In","id":"dev1","x":104,"y":216,"label":"sel0","inPort":{"fill":"#fcf"}},
-    {"type":"In","id":"dev2","x":104,"y":40,"label":""},
-    {"type":"In","id":"dev3","x":104,"y":80,"label":""},
-    {"type":"Mux2Way8","id":"dev4","x":176,"y":56,"label":"Mux2Way8"},
-    {"type":"In","id":"dev5","x":104,"y":120,"label":""},
-    {"type":"In","id":"dev6","x":104,"y":160,"label":""},
-    {"type":"Mux2Way8","id":"dev7","x":176,"y":120,"label":"Mux2Way8"},
-    {"type":"Mux2Way8","id":"dev8","x":272,"y":88,"label":"Mux2Way8"},
-    {"type":"Out","id":"dev9","x":360,"y":96,"label":""}
+    {"type":"Mux2Way8","id":"dev0","x":176,"y":56,"label":"Mux2Way8"},
+    {"type":"Mux2Way8","id":"dev1","x":176,"y":120,"label":"Mux2Way8"},
+    {"type":"Mux2Way8","id":"dev2","x":272,"y":88,"label":"Mux2Way8"},
+    {"type":"Out","id":"dev3","x":360,"y":96,"label":""},
+    {"type":"In","id":"dev4","x":104,"y":40,"label":"a"},
+    {"type":"In","id":"dev5","x":104,"y":80,"label":"b"},
+    {"type":"In","id":"dev6","x":104,"y":120,"label":"c"},
+    {"type":"In","id":"dev7","x":104,"y":160,"label":"d"},
+    {"type":"In","id":"dev8","x":104,"y":216,"label":"sel0","inPort":{"fill":"#fcf"}},
+    {"type":"In","id":"dev9","x":104,"y":256,"label":"sel1","inPort":{"fill":"#fcf"}}
   ],
   "connectors":[
-    {"from":"dev4.in0","to":"dev2.out0"},
-    {"from":"dev4.in1","to":"dev3.out0"},
-    {"from":"dev4.in2","to":"dev1.out0"},
-    {"from":"dev7.in0","to":"dev5.out0"},
-    {"from":"dev7.in1","to":"dev6.out0"},
-    {"from":"dev7.in2","to":"dev1.out0"},
-    {"from":"dev8.in0","to":"dev4.out0"},
-    {"from":"dev8.in1","to":"dev7.out0"},
-    {"from":"dev8.in2","to":"dev0.out0"},
-    {"from":"dev9.in0","to":"dev8.out0"}
+    {"from":"dev0.in0","to":"dev4.out0"},
+    {"from":"dev0.in1","to":"dev5.out0"},
+    {"from":"dev0.in2","to":"dev8.out0"},
+    {"from":"dev1.in0","to":"dev6.out0"},
+    {"from":"dev1.in1","to":"dev7.out0"},
+    {"from":"dev1.in2","to":"dev8.out0"},
+    {"from":"dev2.in0","to":"dev0.out0"},
+    {"from":"dev2.in1","to":"dev1.out0"},
+    {"from":"dev2.in2","to":"dev9.out0"},
+    {"from":"dev3.in0","to":"dev2.out0"}
+  ]
+}
+
+// Mux4Way16
+export const Mux4Way16Device: Device = {
+  name: 'Mux4Way16',
+  height: 350,
+  halfPitch: true,
+  noRender: true,
+  "devices":[
+    {"type":"Mux2Way16","id":"dev0","x":176,"y":56,"label":"Mux2Way16"},
+    {"type":"Mux2Way16","id":"dev1","x":176,"y":120,"label":"Mux2Way16"},
+    {"type":"Mux2Way16","id":"dev2","x":272,"y":88,"label":"Mux2Way16"},
+    {"type":"Out","id":"dev3","x":360,"y":96,"label":""},
+    {"type":"In","id":"dev4","x":104,"y":40,"label":"a"},
+    {"type":"In","id":"dev5","x":104,"y":80,"label":"b"},
+    {"type":"In","id":"dev6","x":104,"y":120,"label":"c"},
+    {"type":"In","id":"dev7","x":104,"y":160,"label":"d"},
+    {"type":"In","id":"dev8","x":104,"y":216,"label":"sel0","inPort":{"fill":"#fcf"}},
+    {"type":"In","id":"dev9","x":104,"y":256,"label":"sel1","inPort":{"fill":"#fcf"}}
+  ],
+  "connectors":[
+    {"from":"dev0.in0","to":"dev4.out0"},
+    {"from":"dev0.in1","to":"dev5.out0"},
+    {"from":"dev0.in2","to":"dev8.out0"},
+    {"from":"dev1.in0","to":"dev6.out0"},
+    {"from":"dev1.in1","to":"dev7.out0"},
+    {"from":"dev1.in2","to":"dev8.out0"},
+    {"from":"dev2.in0","to":"dev0.out0"},
+    {"from":"dev2.in1","to":"dev1.out0"},
+    {"from":"dev2.in2","to":"dev9.out0"},
+    {"from":"dev3.in0","to":"dev2.out0"}
   ]
 }
 
@@ -782,55 +950,54 @@ export const Add8Device: Device = {
 // Add16
 export const Add16Device: Device = {
   name: 'Add16',
-  height: 300,
+  height: 250,
   noRender: true,
   "devices":[
     {"type":"In","id":"dev0","x":32,"y":24,"label":"c"},
-    {"type":"In","id":"dev1","x":32,"y":72,"label":"xL"},
-    {"type":"In","id":"dev2","x":32,"y":144,"label":"yL"},
-    {"type":"In","id":"dev3","x":32,"y":104,"label":"xH"},
-    {"type":"In","id":"dev4","x":32,"y":176,"label":"yH"},
-    {"type":"Add8","id":"dev5","x":112,"y":112,"label":"Add8"},
-    {"type":"Add8","id":"dev6","x":112,"y":56,"label":"Add8"},
-    {"type":"Out","id":"dev7","x":224,"y":112,"label":"H"},
-    {"type":"Out","id":"dev8","x":224,"y":56,"label":"L"},
-    {"type":"Out","id":"dev9","x":224,"y":152,"label":"carry"}
+    {"type":"Add8","id":"dev1","x":208,"y":56,"label":"Add8"},
+    {"type":"Add8","id":"dev2","x":208,"y":112,"label":"Add8"},
+    {"type":"SplitWord","id":"dev3","x":96,"y":72,"label":"SplitWord"},
+    {"type":"In","id":"dev4","x":32,"y":72,"label":"a"},
+    {"type":"In","id":"dev5","x":32,"y":128,"label":"b"},
+    {"type":"SplitWord","id":"dev6","x":96,"y":128,"label":"SplitWord"},
+    {"type":"Out","id":"dev7","x":416,"y":128,"label":"carry"},
+    {"type":"JoinByte","id":"dev8","x":320,"y":64,"label":"JoinByte"},
+    {"type":"Out","id":"dev9","x":416,"y":64,"label":"sum"}
   ],
   "connectors":[
-    {"from":"dev5.in0","to":"dev6.out1"},
-    {"from":"dev5.in1","to":"dev3.out0"},
-    {"from":"dev5.in2","to":"dev4.out0"},
-    {"from":"dev6.in0","to":"dev0.out0"},
-    {"from":"dev6.in1","to":"dev1.out0"},
-    {"from":"dev6.in2","to":"dev2.out0"},
-    {"from":"dev7.in0","to":"dev5.out0"},
-    {"from":"dev8.in0","to":"dev6.out0"},
-    {"from":"dev9.in0","to":"dev5.out1"}
-  ],
+    {"from":"dev1.in0","to":"dev0.out0"},
+    {"from":"dev1.in1","to":"dev3.out0"},
+    {"from":"dev1.in2","to":"dev6.out0"},
+    {"from":"dev2.in0","to":"dev1.out1"},
+    {"from":"dev2.in1","to":"dev3.out1"},
+    {"from":"dev2.in2","to":"dev6.out1"},
+    {"from":"dev3.in0","to":"dev4.out0"},
+    {"from":"dev6.in0","to":"dev5.out0"},
+    {"from":"dev7.in0","to":"dev2.out1"},
+    {"from":"dev8.in0","to":"dev1.out0"},
+    {"from":"dev8.in1","to":"dev2.out0"},
+    {"from":"dev9.in0","to":"dev8.out0"}
+  ]
 }
 
 // Inc16
 export const Inc16Device: Device = {
   name: 'Inc16',
-  height: 300,
+  height: 250,
   noRender: true,
   "devices":[
-    {"type":"In","id":"dev0","x":24,"y":24,"label":"L"},
-    {"type":"In","id":"dev1","x":24,"y":56,"label":"H"},
-    {"type":"Out","id":"dev2","x":272,"y":24,"label":"L"},
-    {"type":"Out","id":"dev3","x":272,"y":56,"label":"H"},
-    {"type":"BusOut","id":"dev4","x":128,"y":120,"label":"BusOut"},
-    {"type":"Add16","id":"dev5","x":184,"y":32,"label":"Add16"},
-    {"type":"DC","id":"dev6","x":24,"y":112,"label":"DC"}
+    {"type":"In","id":"dev0","x":24,"y":24,"label":"In"},
+    {"type":"Add16","id":"dev1","x":152,"y":16,"label":"Add16"},
+    {"type":"Out","id":"dev2","x":248,"y":16,"label":"Out"},
+    {"type":"DC","id":"dev3","x":24,"y":72,"label":"DC"},
+    {"type":"BusOut","numInputs":16,"label":"BusOut16","id":"dev4","x":80,"y":80}
   ],
   "connectors":[
-    {"from":"dev2.in0","to":"dev5.out0"},
-    {"from":"dev3.in0","to":"dev5.out1"},
-    {"from":"dev4.in0","to":"dev6.out0"},
-    {"from":"dev5.in1","to":"dev0.out0"},
-    {"from":"dev5.in2","to":"dev1.out0"},
-    {"from":"dev5.in3","to":"dev4.out0"}
-  ],
+    {"from":"dev1.in1","to":"dev0.out0"},
+    {"from":"dev1.in2","to":"dev4.out0"},
+    {"from":"dev2.in0","to":"dev1.out0"},
+    {"from":"dev4.in0","to":"dev3.out0"}
+  ]
 }
 
 // CZero8
@@ -843,24 +1010,24 @@ export const CZero8Device: Device = {
   "devices":[
     {"type":"In","id":"dev0","x":24,"y":80,"label":"zero"},
     {"type":"NOT","id":"dev1","x":64,"y":80,"label":"NOT"},
-    {"type":"In","id":"dev2","x":24,"y":24,"label":"xL"},
-    {"type":"BusOut","id":"dev3","x":120,"y":56,"label":"BusOut"},
-    {"type":"And8","id":"dev4","x":192,"y":32,"label":"And8"},
-    {"type":"Out","id":"dev5","x":248,"y":32,"label":"Out"}
+    {"type":"BusOut","id":"dev2","x":120,"y":56,"label":"BusOut"},
+    {"type":"And8","id":"dev3","x":192,"y":32,"label":"And8"},
+    {"type":"Out","id":"dev4","x":248,"y":32,"label":"Out"},
+    {"type":"In","id":"dev5","x":24,"y":24,"label":"x"}
   ],
   "connectors":[
     {"from":"dev1.in0","to":"dev0.out0"},
-    {"from":"dev3.in0","to":"dev1.out0"},
-    {"from":"dev3.in1","to":"dev1.out0"},
-    {"from":"dev3.in2","to":"dev1.out0"},
-    {"from":"dev3.in3","to":"dev1.out0"},
-    {"from":"dev3.in4","to":"dev1.out0"},
-    {"from":"dev3.in5","to":"dev1.out0"},
-    {"from":"dev3.in6","to":"dev1.out0"},
-    {"from":"dev3.in7","to":"dev1.out0"},
-    {"from":"dev4.in0","to":"dev2.out0"},
-    {"from":"dev4.in1","to":"dev3.out0"},
-    {"from":"dev5.in0","to":"dev4.out0"}
+    {"from":"dev2.in0","to":"dev1.out0"},
+    {"from":"dev2.in1","to":"dev1.out0"},
+    {"from":"dev2.in2","to":"dev1.out0"},
+    {"from":"dev2.in3","to":"dev1.out0"},
+    {"from":"dev2.in4","to":"dev1.out0"},
+    {"from":"dev2.in5","to":"dev1.out0"},
+    {"from":"dev2.in6","to":"dev1.out0"},
+    {"from":"dev2.in7","to":"dev1.out0"},
+    {"from":"dev3.in0","to":"dev5.out0"},
+    {"from":"dev3.in1","to":"dev2.out0"},
+    {"from":"dev4.in0","to":"dev3.out0"}
   ]
 }
 
@@ -871,32 +1038,23 @@ export const CZero16Device: Device = {
   noRender: true,
   noToolbox: true,
   "devices":[
-    {"type":"In","id":"dev0","x":24,"y":168,"label":"zero"},
-    {"type":"NOT","id":"dev1","x":64,"y":168,"label":"NOT"},
-    {"type":"In","id":"dev2","x":24,"y":24,"label":"xL"},
-    {"type":"In","id":"dev3","x":24,"y":64,"label":"xH"},
-    {"type":"BusOut","id":"dev4","x":136,"y":120,"label":"BusOut"},
-    {"type":"CZero8","id":"dev5","x":192,"y":24,"label":"CZero8"},
-    {"type":"CZero8","id":"dev6","x":192,"y":72,"label":"CZero8"},
-    {"type":"Out","id":"dev7","x":280,"y":72,"label":"Out"},
-    {"type":"Out","id":"dev8","x":280,"y":24,"label":"Out"}
+    {"type":"CZero8","id":"dev0","x":192,"y":32,"label":"CZero8"},
+    {"type":"CZero8","id":"dev1","x":192,"y":80,"label":"CZero8"},
+    {"type":"Out","id":"dev2","x":392,"y":56,"label":"Out"},
+    {"type":"In","id":"dev3","x":24,"y":112,"label":"zero"},
+    {"type":"JoinByte","id":"dev4","x":288,"y":56,"label":"JoinByte"},
+    {"type":"SplitWord","id":"dev5","x":80,"y":32,"label":"SplitWord"},
+    {"type":"In","id":"dev6","x":24,"y":32,"label":"x"}
   ],
   "connectors":[
-    {"from":"dev1.in0","to":"dev0.out0"},
-    {"from":"dev4.in0","to":"dev1.out0"},
+    {"from":"dev0.in0","to":"dev5.out0"},
+    {"from":"dev0.in1","to":"dev3.out0"},
+    {"from":"dev1.in0","to":"dev5.out1"},
+    {"from":"dev1.in1","to":"dev3.out0"},
+    {"from":"dev2.in0","to":"dev4.out0"},
+    {"from":"dev4.in0","to":"dev0.out0"},
     {"from":"dev4.in1","to":"dev1.out0"},
-    {"from":"dev4.in2","to":"dev1.out0"},
-    {"from":"dev4.in3","to":"dev1.out0"},
-    {"from":"dev4.in4","to":"dev1.out0"},
-    {"from":"dev4.in5","to":"dev1.out0"},
-    {"from":"dev4.in6","to":"dev1.out0"},
-    {"from":"dev4.in7","to":"dev1.out0"},
-    {"from":"dev5.in0","to":"dev2.out0"},
-    {"from":"dev5.in1","to":"dev4.out0"},
-    {"from":"dev6.in0","to":"dev3.out0"},
-    {"from":"dev6.in1","to":"dev4.out0"},
-    {"from":"dev7.in0","to":"dev6.out0"},
-    {"from":"dev8.in0","to":"dev5.out0"}
+    {"from":"dev5.in0","to":"dev6.out0"}
   ]
 }
 
@@ -955,21 +1113,45 @@ export const CFlip16Device: Device = {
   noRender: true,
   noToolbox: true,
   "devices":[
-    {"type":"In","id":"dev0","x":24,"y":24,"label":"xL"},
-    {"type":"Out","id":"dev1","x":224,"y":40,"label":"Out"},
-    {"type":"Out","id":"dev2","x":224,"y":80,"label":"Out"},
-    {"type":"CFlip8","id":"dev3","x":120,"y":32,"label":"CFlip8"},
-    {"type":"CFlip8","id":"dev4","x":120,"y":80,"label":"CFlip8"},
-    {"type":"In","id":"dev5","x":24,"y":72,"label":"xH"},
-    {"type":"In","id":"dev6","x":24,"y":128,"label":"flip"}
+    {"type":"In","id":"dev0","x":24,"y":24,"label":"x"},
+    {"type":"CFlip8","id":"dev1","x":192,"y":24,"label":"CFlip8"},
+    {"type":"CFlip8","id":"dev2","x":192,"y":72,"label":"CFlip8"},
+    {"type":"Out","id":"dev3","x":400,"y":48,"label":"Out"},
+    {"type":"SplitWord","id":"dev4","x":88,"y":24,"label":"SplitWord"},
+    {"type":"JoinByte","id":"dev5","x":296,"y":48,"label":"JoinByte"},
+    {"type":"In","id":"dev6","x":24,"y":80,"label":"flip"}
   ],
   "connectors":[
-    {"from":"dev1.in0","to":"dev3.out0"},
-    {"from":"dev2.in0","to":"dev4.out0"},
-    {"from":"dev3.in0","to":"dev0.out0"},
-    {"from":"dev3.in1","to":"dev6.out0"},
-    {"from":"dev4.in0","to":"dev5.out0"},
-    {"from":"dev4.in1","to":"dev6.out0"}
+    {"from":"dev1.in0","to":"dev4.out0"},
+    {"from":"dev1.in1","to":"dev6.out0"},
+    {"from":"dev2.in0","to":"dev4.out1"},
+    {"from":"dev2.in1","to":"dev6.out0"},
+    {"from":"dev3.in0","to":"dev5.out0"},
+    {"from":"dev4.in0","to":"dev0.out0"},
+    {"from":"dev5.in0","to":"dev1.out0"},
+    {"from":"dev5.in1","to":"dev2.out0"}
+  ]
+}
+
+export const CZeroFlip8Device: Device = {
+  name: 'CZeroFlip8',
+  height:200,
+  noRender: true,
+  noToolbox: true,
+  "devices":[
+    {"type":"CZero8","id":"dev0","x":88,"y":40,"label":"CZero8"},
+    {"type":"CFlip8","id":"dev1","x":192,"y":40,"label":"CFlip8"},
+    {"type":"In","id":"dev2","x":24,"y":24,"label":"x"},
+    {"type":"In","id":"dev3","x":24,"y":72,"label":"z"},
+    {"type":"In","id":"dev4","x":24,"y":120,"label":"n"},
+    {"type":"Out","id":"dev5","x":288,"y":40,"label":"Out"}
+  ],
+  "connectors":[
+    {"from":"dev0.in0","to":"dev2.out0"},
+    {"from":"dev0.in1","to":"dev3.out0"},
+    {"from":"dev1.in0","to":"dev0.out0"},
+    {"from":"dev1.in1","to":"dev4.out0"},
+    {"from":"dev5.in0","to":"dev1.out0"}
   ]
 }
 
@@ -980,25 +1162,20 @@ export const CZeroFlip16Device: Device = {
   noRender: true,
   noToolbox: true,
   "devices":[
-    {"type":"In","id":"dev0","x":24,"y":64,"label":"xH"},
-    {"type":"In","id":"dev1","x":24,"y":104,"label":"zx"},
-    {"type":"In","id":"dev2","x":24,"y":144,"label":"nx"},
-    {"type":"CZero16","id":"dev3","x":80,"y":32,"label":"CZero16"},
-    {"type":"CFlip16","id":"dev4","x":184,"y":40,"label":"CFlip16"},
-    {"type":"In","id":"dev5","x":24,"y":24,"label":"xL"},
-    {"type":"Out","id":"dev6","x":280,"y":24,"label":"oL"},
-    {"type":"Out","id":"dev7","x":280,"y":72,"label":"oH"},
+    {"type":"CZero16","id":"dev0","x":88,"y":40,"label":"CZero16"},
+    {"type":"CFlip16","id":"dev1","x":192,"y":40,"label":"CFlip16"},
+    {"type":"In","id":"dev2","x":24,"y":24,"label":"x"},
+    {"type":"In","id":"dev3","x":24,"y":72,"label":"z"},
+    {"type":"In","id":"dev4","x":24,"y":120,"label":"n"},
+    {"type":"Out","id":"dev5","x":288,"y":40,"label":"Out"}
   ],
   "connectors":[
-    {"from":"dev3.in0","to":"dev5.out0"},
-    {"from":"dev3.in1","to":"dev0.out0"},
-    {"from":"dev3.in2","to":"dev1.out0"},
-    {"from":"dev4.in0","to":"dev3.out0"},
-    {"from":"dev4.in1","to":"dev3.out1"},
-    {"from":"dev4.in2","to":"dev2.out0"},
-    {"from":"dev6.in0","to":"dev4.out0"},
-    {"from":"dev7.in0","to":"dev4.out1"},
-  ],
+    {"from":"dev0.in0","to":"dev2.out0"},
+    {"from":"dev0.in1","to":"dev3.out0"},
+    {"from":"dev1.in0","to":"dev0.out0"},
+    {"from":"dev1.in1","to":"dev4.out0"},
+    {"from":"dev5.in0","to":"dev1.out0"}
+  ]
 }
 
 // ALU
@@ -1008,67 +1185,49 @@ export const AluDevice: Device = {
   height: 500,
   noRender: true,
   "devices":[
-    {"type":"CZeroFlip16","id":"dev0","x":96,"y":64,"label":"CZeroFlip16"},
-    {"type":"Or8Way","id":"dev1","x":528,"y":264,"label":"Or8Way"},
-    {"type":"Mux4Way8","id":"dev2","x":320,"y":272,"label":"Mux4Way8"},
-    {"type":"Or8Way","id":"dev3","x":528,"y":296,"label":"Or8Way"},
-    {"type":"BusIn","id":"dev4","x":528,"y":352,"label":"BusIn"},
-    {"type":"And16","id":"dev5","x":216,"y":104,"label":"And16"},
-    {"type":"CZeroFlip16","id":"dev6","x":96,"y":248,"label":"CZeroFlip16"},
-    {"type":"In","id":"dev7","x":24,"y":24,"label":"xL"},
-    {"type":"In","id":"dev8","x":24,"y":64,"label":"xH"},
-    {"type":"In","id":"dev9","x":24,"y":112,"label":"zx"},
-    {"type":"In","id":"dev10","x":24,"y":152,"label":"nx"},
-    {"type":"In","id":"dev11","x":24,"y":208,"label":"yL"},
-    {"type":"In","id":"dev12","x":24,"y":248,"label":"yH"},
-    {"type":"In","id":"dev13","x":24,"y":296,"label":"zy"},
-    {"type":"In","id":"dev14","x":24,"y":336,"label":"ny"},
-    {"type":"In","id":"dev15","x":24,"y":392,"label":"f"},
-    {"type":"In","id":"dev16","x":24,"y":440,"label":"no"},
-    {"type":"Out","id":"dev17","x":696,"y":88,"label":"oL"},
-    {"type":"Out","id":"dev18","x":696,"y":136,"label":"oH"},
-    {"type":"Out","id":"dev19","x":696,"y":184,"label":"zr"},
-    {"type":"Out","id":"dev20","x":696,"y":232,"label":"ng"},
-    {"type":"Mux4Way8","id":"dev21","x":320,"y":160,"label":"Mux4Way8"},
-    {"type":"CFlip16","id":"dev22","x":416,"y":248,"label":"CFlip16"},
-    {"type":"Add16","id":"dev23","x":200,"y":200,"label":"Add16"},
-    {"type":"NOR","id":"dev24","x":576,"y":280,"label":"NOR"}
+    {"type":"In","id":"dev0","x":24,"y":368,"label":"f"},
+    {"type":"In","id":"dev1","x":24,"y":416,"label":"no"},
+    {"type":"Out","id":"dev2","x":624,"y":224,"label":"zr"},
+    {"type":"CZeroFlip16","id":"dev3","x":96,"y":224,"label":"CZeroFlip16"},
+    {"type":"In","id":"dev4","x":24,"y":232,"label":"zy"},
+    {"type":"In","id":"dev5","x":24,"y":280,"label":"ny"},
+    {"type":"In","id":"dev6","x":24,"y":72,"label":"zx"},
+    {"type":"In","id":"dev7","x":24,"y":120,"label":"nx"},
+    {"type":"In","id":"dev8","x":24,"y":24,"label":"x"},
+    {"type":"In","id":"dev9","x":24,"y":184,"label":"y"},
+    {"type":"And16","id":"dev10","x":216,"y":88,"label":"And16"},
+    {"type":"CFlip16","id":"dev11","x":408,"y":224,"label":"CFlip16"},
+    {"type":"Add16","id":"dev12","x":200,"y":192,"label":"Add16"},
+    {"type":"Mux2Way16","id":"dev13","x":312,"y":184,"label":"Mux2Way16"},
+    {"type":"CZeroFlip16","id":"dev14","x":96,"y":64,"label":"CZeroFlip16"},
+    {"type":"Out","id":"dev15","x":624,"y":96,"label":"o"},
+    {"type":"Out","id":"dev16","x":624,"y":408,"label":"ng"},
+    {"type":"BusIn","id":"dev17","x":520,"y":296,"numOutputs":16,"label":"BusIn16"},
+    {"type":"Or16Way","id":"dev18","x":520,"y":224,"label":"Or16Way"},
+    {"type":"NOT","id":"dev19","x":568,"y":224,"label":"NOT"}
   ],
   "connectors":[
-    {"from":"dev0.in0","to":"dev7.out0"},
-    {"from":"dev0.in1","to":"dev8.out0"},
-    {"from":"dev0.in2","to":"dev9.out0"},
-    {"from":"dev0.in3","to":"dev10.out0"},
-    {"from":"dev1.in0","to":"dev22.out0"},
-    {"from":"dev2.in0","to":"dev5.out1"},
-    {"from":"dev2.in1","to":"dev23.out1"},
-    {"from":"dev2.in4","to":"dev15.out0"},
-    {"from":"dev3.in0","to":"dev22.out1"},
-    {"from":"dev4.in0","to":"dev22.out1"},
-    {"from":"dev5.in0","to":"dev0.out0"},
-    {"from":"dev5.in1","to":"dev0.out1"},
-    {"from":"dev5.in2","to":"dev6.out0"},
-    {"from":"dev5.in3","to":"dev6.out1"},
-    {"from":"dev6.in0","to":"dev11.out0"},
-    {"from":"dev6.in1","to":"dev12.out0"},
-    {"from":"dev6.in2","to":"dev13.out0"},
-    {"from":"dev6.in3","to":"dev14.out0"},
-    {"from":"dev17.in0","to":"dev22.out0"},
-    {"from":"dev18.in0","to":"dev22.out1"},
-    {"from":"dev19.in0","to":"dev24.out0"},
-    {"from":"dev20.in0","to":"dev4.out7"},
-    {"from":"dev21.in0","to":"dev5.out0"},
-    {"from":"dev21.in1","to":"dev23.out0"},
-    {"from":"dev21.in4","to":"dev15.out0"},
-    {"from":"dev22.in0","to":"dev21.out0"},
-    {"from":"dev22.in1","to":"dev2.out0"},
-    {"from":"dev22.in2","to":"dev16.out0"},
-    {"from":"dev23.in1","to":"dev0.out0"},
-    {"from":"dev23.in2","to":"dev0.out1"},
-    {"from":"dev23.in3","to":"dev6.out0"},
-    {"from":"dev23.in4","to":"dev6.out1"},
-    {"from":"dev24.in0","to":"dev1.out0"},
-    {"from":"dev24.in1","to":"dev3.out0"}
+    {"from":"dev2.in0","to":"dev19.out0"},
+    {"from":"dev3.in0","to":"dev9.out0"},
+    {"from":"dev3.in1","to":"dev4.out0"},
+    {"from":"dev3.in2","to":"dev5.out0"},
+    {"from":"dev10.in0","to":"dev14.out0"},
+    {"from":"dev10.in1","to":"dev3.out0"},
+    {"from":"dev11.in0","to":"dev13.out0"},
+    {"from":"dev11.in1","to":"dev1.out0"},
+    {"from":"dev12.in1","to":"dev14.out0"},
+    {"from":"dev12.in2","to":"dev3.out0"},
+    {"from":"dev13.in0","to":"dev10.out0"},
+    {"from":"dev13.in1","to":"dev12.out0"},
+    {"from":"dev13.in2","to":"dev0.out0"},
+    {"from":"dev14.in0","to":"dev8.out0"},
+    {"from":"dev14.in1","to":"dev6.out0"},
+    {"from":"dev14.in2","to":"dev7.out0"},
+    {"from":"dev15.in0","to":"dev11.out0"},
+    {"from":"dev16.in0","to":"dev17.out15"},
+    {"from":"dev17.in0","to":"dev11.out0"},
+    {"from":"dev18.in0","to":"dev11.out0"},
+    {"from":"dev19.in0","to":"dev18.out0"}
   ]
 }
 

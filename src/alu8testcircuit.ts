@@ -67,6 +67,7 @@ const kDevices: Array<Device> = [
     name: 'ALU8',
     width: 770,
     height: 500,
+    halfPitch: true,
     "devices":[
       {"type":"In","id":"dev0","x":24,"y":368,"label":"f"},
       {"type":"In","id":"dev1","x":24,"y":416,"label":"no"},
@@ -118,6 +119,7 @@ const kDevices: Array<Device> = [
 const AluTestCircuit = {
   width:700,
   height:600,
+  noToolbox: true,
   showToolbox:false,
   "devices":[
     {"type":"BusOut","id":"dev0","x":440,"y":24,"label":"BusOut"},
