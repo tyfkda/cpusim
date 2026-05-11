@@ -1261,6 +1261,31 @@ export const RsffDevice: Device = {
 export const DffDevice: Device = {
   name: 'D-FF',
   height: 150,
+  // "devices":[
+  //   {"type":"Toggle","id":"dev0","x":64,"y":16,"label":"Toggle","state":{"on":false}},
+  //   {"type":"Toggle","id":"dev1","x":64,"y":64,"label":"Toggle","state":{"on":true}},
+  //   {"type":"In","id":"dev2","x":112,"y":16,"label":"D"},
+  //   {"type":"In","id":"dev3","x":112,"y":64,"label":"CLK"},
+  //   {"type":"NOT","id":"dev4","x":160,"y":16,"label":"NOT"},
+  //   {"type":"LED","id":"dev5","x":384,"y":32,"label":"LED"},
+  //   {"type":"AND","id":"dev6","x":208,"y":16,"label":"AND"},
+  //   {"type":"RS-FF","id":"dev7","x":256,"y":32,"label":"RS-FF"},
+  //   {"type":"Out","id":"dev8","x":336,"y":32,"label":"Out"},
+  //   {"type":"AND","id":"dev9","x":208,"y":64,"label":"AND"}
+  // ],
+  // "connectors":[
+  //   {"from":"dev2.in0","to":"dev0.out0"},
+  //   {"from":"dev3.in0","to":"dev1.out0"},
+  //   {"from":"dev4.in0","to":"dev2.out0"},
+  //   {"from":"dev5.in0","to":"dev8.out0"},
+  //   {"from":"dev6.in0","to":"dev4.out0"},
+  //   {"from":"dev6.in1","to":"dev3.out0"},
+  //   {"from":"dev7.in0","to":"dev6.out0"},
+  //   {"from":"dev7.in1","to":"dev9.out0"},
+  //   {"from":"dev8.in0","to":"dev7.out0"},
+  //   {"from":"dev9.in0","to":"dev2.out0"},
+  //   {"from":"dev9.in1","to":"dev3.out0"}
+  // ]
   "devices":[
     {"type":"Toggle","id":"dev0","x":64,"y":16,"label":"Toggle","state":{"on":false}},
     {"type":"Toggle","id":"dev1","x":64,"y":64,"label":"Toggle","state":{"on":true}},
@@ -1268,23 +1293,26 @@ export const DffDevice: Device = {
     {"type":"In","id":"dev3","x":112,"y":64,"label":"CLK"},
     {"type":"NOT","id":"dev4","x":160,"y":16,"label":"NOT"},
     {"type":"LED","id":"dev5","x":384,"y":32,"label":"LED"},
-    {"type":"AND","id":"dev6","x":208,"y":16,"label":"AND"},
-    {"type":"RS-FF","id":"dev7","x":256,"y":32,"label":"RS-FF"},
-    {"type":"Out","id":"dev8","x":336,"y":32,"label":"Out"},
-    {"type":"AND","id":"dev9","x":208,"y":64,"label":"AND"}
+    {"type":"Out","id":"dev6","x":336,"y":32,"label":"Out"},
+    {"type":"NAND","id":"dev7","x":216,"y":16,"label":"NAND"},
+    {"type":"NAND","id":"dev8","x":216,"y":64,"label":"NAND"},
+    {"type":"NAND","id":"dev9","x":272,"y":16,"label":"NAND"},
+    {"type":"NAND","id":"dev10","x":272,"y":64,"label":"NAND"}
   ],
   "connectors":[
     {"from":"dev2.in0","to":"dev0.out0"},
     {"from":"dev3.in0","to":"dev1.out0"},
     {"from":"dev4.in0","to":"dev2.out0"},
-    {"from":"dev5.in0","to":"dev8.out0"},
-    {"from":"dev6.in0","to":"dev4.out0"},
-    {"from":"dev6.in1","to":"dev3.out0"},
-    {"from":"dev7.in0","to":"dev6.out0"},
-    {"from":"dev7.in1","to":"dev9.out0"},
-    {"from":"dev8.in0","to":"dev7.out0"},
-    {"from":"dev9.in0","to":"dev2.out0"},
-    {"from":"dev9.in1","to":"dev3.out0"}
+    {"from":"dev5.in0","to":"dev6.out0"},
+    {"from":"dev6.in0","to":"dev10.out0"},
+    {"from":"dev7.in0","to":"dev4.out0"},
+    {"from":"dev7.in1","to":"dev3.out0"},
+    {"from":"dev8.in0","to":"dev2.out0"},
+    {"from":"dev8.in1","to":"dev3.out0"},
+    {"from":"dev9.in0","to":"dev7.out0"},
+    {"from":"dev9.in1","to":"dev10.out0"},
+    {"from":"dev10.in0","to":"dev9.out0"},
+    {"from":"dev10.in1","to":"dev8.out0"}
   ]
 }
 
