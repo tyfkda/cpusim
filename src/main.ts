@@ -36,6 +36,7 @@ import {
   AluDevice,
   RsffDevice,
   DffDevice,
+  PC16Device,
 } from './device'
 
 const AluTestCircuit: Device = {
@@ -239,6 +240,131 @@ const RamTestDevice: Device = {
   ]
 }
 
+const CPUDevice: Device = {
+  name: 'CPU',
+  width: 1024,
+  height: 800,
+  "devices":[
+    {"type":"In","id":"dev0","x":64,"y":160,"label":"instruction"},
+    {"type":"Register","dataWidth":16,"label":"A:Register16","id":"dev1","x":368,"y":280},
+    {"type":"In","id":"dev2","x":64,"y":336,"label":"inM"},
+    {"type":"PC16","id":"dev3","x":552,"y":480,"label":"PC16"},
+    {"type":"Mux2Way16","id":"dev4","x":496,"y":336,"label":"Mux2Way16"},
+    {"type":"ALU","id":"dev5","x":656,"y":248,"label":"ALU"},
+    {"type":"Out","id":"dev6","x":800,"y":256,"label":"writeM"},
+    {"type":"Out","id":"dev7","x":800,"y":336,"label":"addressM"},
+    {"type":"Out","id":"dev8","x":800,"y":504,"label":"pc"},
+    {"type":"In","id":"dev9","x":64,"y":488,"label":"reset"},
+    {"type":"Register","dataWidth":16,"label":"D:Register16","id":"dev10","x":368,"y":120},
+    {"type":"Mux2Way16","id":"dev11","x":248,"y":256,"label":"Mux2Way16"},
+    {"type":"AND","id":"dev12","x":264,"y":16,"label":"AND"},
+    {"type":"AND","id":"dev13","x":264,"y":48,"label":"AND"},
+    {"type":"AND","id":"dev14","x":264,"y":80,"label":"AND"},
+    {"type":"OR","id":"dev15","x":376,"y":32,"label":"OR"},
+    {"type":"DC","id":"dev16","x":464,"y":520,"label":"DC"},
+    {"type":"LED","dataWidth":16,"label":"D","id":"dev17","x":624,"y":16},
+    {"type":"LED","dataWidth":16,"label":"A","id":"dev18","x":624,"y":72},
+    {"type":"LED","dataWidth":16,"label":"PC","id":"dev19","x":624,"y":128},
+    {"type":"Out","id":"dev20","x":800,"y":184,"label":"outM"},
+    {"type":"In","id":"dev21","x":64,"y":696,"label":"CLK"},
+    {"type":"Toggle","id":"dev22","x":16,"y":696,"label":"Toggle","state":{"on":false}},
+    {"type":"Toggle","dataWidth":16,"label":"Instruction","id":"dev23","x":40,"y":752,"state":{"on":false}},
+    {"type":"Toggle","dataWidth":16,"label":"inM","id":"dev24","x":328,"y":752,"state":{"on":false}},
+    {"type":"LED","dataWidth":16,"label":"outM","id":"dev25","x":624,"y":704},
+    {"type":"LED","dataWidth":16,"label":"A/M","id":"dev26","x":624,"y":752},
+    {"type":"Toggle","id":"dev27","x":16,"y":488,"label":"Toggle","state":{"on":false}},
+    {"type":"NOT","id":"dev28","x":184,"y":280,"label":"NOT"},
+    {"type":"OR","id":"dev29","x":272,"y":352,"label":"OR"},
+    {"type":"OR","id":"dev30","x":424,"y":48,"label":"OR"},
+    {"type":"BusIn","numOutputs":16,"label":"BusIn16","id":"dev31","x":128,"y":80},
+    {"type":"AND","id":"dev32","x":480,"y":480,"label":"AND"},
+    {"type":"NOR","id":"dev33","x":160,"y":16,"label":"NOR"}
+  ],
+  "connectors":[
+    {"from":"dev0.in0","to":"dev23.out0"},
+    {"from":"dev1.in0","to":"dev11.out0"},
+    {"from":"dev1.in1","to":"dev29.out0"},
+    {"from":"dev1.in2","to":"dev21.out0"},
+    {"from":"dev2.in0","to":"dev24.out0"},
+    {"from":"dev3.in0","to":"dev1.out0"},
+    {"from":"dev3.in1","to":"dev9.out0"},
+    {"from":"dev3.in2","to":"dev32.out0"},
+    {"from":"dev3.in3","to":"dev16.out0"},
+    {"from":"dev3.in4","to":"dev21.out0"},
+    {"from":"dev4.in0","to":"dev1.out0"},
+    {"from":"dev4.in1","to":"dev2.out0"},
+    {"from":"dev4.in2","to":"dev31.out12"},
+    {"from":"dev5.in0","to":"dev10.out0"},
+    {"from":"dev5.in1","to":"dev31.out11"},
+    {"from":"dev5.in2","to":"dev31.out10"},
+    {"from":"dev5.in3","to":"dev4.out0"},
+    {"from":"dev5.in4","to":"dev31.out9"},
+    {"from":"dev5.in5","to":"dev31.out8"},
+    {"from":"dev5.in6","to":"dev31.out7"},
+    {"from":"dev5.in7","to":"dev31.out6"},
+    {"from":"dev6.in0","to":"dev31.out3"},
+    {"from":"dev7.in0","to":"dev1.out0"},
+    {"from":"dev8.in0","to":"dev3.out0"},
+    {"from":"dev9.in0","to":"dev27.out0"},
+    {"from":"dev10.in0","to":"dev5.out0"},
+    {"from":"dev10.in1","to":"dev31.out4"},
+    {"from":"dev10.in2","to":"dev21.out0"},
+    {"from":"dev11.in0","to":"dev5.out0"},
+    {"from":"dev11.in1","to":"dev0.out0"},
+    {"from":"dev11.in2","to":"dev28.out0"},
+    {"from":"dev12.in0","to":"dev31.out0"},
+    {"from":"dev12.in1","to":"dev33.out0"},
+    {"from":"dev13.in0","to":"dev31.out1"},
+    {"from":"dev13.in1","to":"dev5.out1"},
+    {"from":"dev14.in0","to":"dev31.out2"},
+    {"from":"dev14.in1","to":"dev5.out2"},
+    {"from":"dev15.in0","to":"dev12.out0"},
+    {"from":"dev15.in1","to":"dev13.out0"},
+    {"from":"dev17.in0","to":"dev10.out0"},
+    {"from":"dev18.in0","to":"dev1.out0"},
+    {"from":"dev19.in0","to":"dev8.out0"},
+    {"from":"dev20.in0","to":"dev5.out0"},
+    {"from":"dev21.in0","to":"dev22.out0"},
+    {"from":"dev25.in0","to":"dev20.out0"},
+    {"from":"dev26.in0","to":"dev1.out0"},
+    {"from":"dev28.in0","to":"dev31.out15"},
+    {"from":"dev29.in0","to":"dev31.out5"},
+    {"from":"dev29.in1","to":"dev28.out0"},
+    {"from":"dev30.in0","to":"dev15.out0"},
+    {"from":"dev30.in1","to":"dev14.out0"},
+    {"from":"dev31.in0","to":"dev0.out0"},
+    {"from":"dev32.in0","to":"dev30.out0"},
+    {"from":"dev32.in1","to":"dev31.out15"},
+    {"from":"dev33.in0","to":"dev5.out1"},
+    {"from":"dev33.in1","to":"dev5.out2"}
+  ]
+}
+
+const CPUTestDevice: Device = {
+  name: 'CPUTest',
+  width: 1024,
+  height: 800,
+  "devices":[
+    {"type":"CPU","id":"dev0","x":392,"y":200,"label":"CPU"},
+    {"type":"RAM","sizeBit":15,"dataWidth":16,"label":"RAM[32K:16]","id":"dev1","x":576,"y":200},
+    {"type":"RAM","sizeBit":15,"dataWidth":16,"label":"RAM[32K:16]","id":"dev2","x":224,"y":168},
+    {"type":"In","id":"dev3","x":144,"y":424,"label":"reset"},
+    {"type":"In","id":"dev4","x":144,"y":488,"label":"CLK"}
+  ],
+  "connectors":[
+    {"from":"dev0.in0","to":"dev2.out0"},
+    {"from":"dev0.in1","to":"dev1.out0"},
+    {"from":"dev0.in2","to":"dev3.out0"},
+    {"from":"dev0.in3","to":"dev4.out0"},
+    {"from":"dev1.in0","to":"dev0.out0"},
+    {"from":"dev1.in1","to":"dev0.out2"},
+    {"from":"dev1.in2","to":"dev0.out1"},
+    {"from":"dev1.in3","to":"dev4.out0"},
+    {"from":"dev2.in1","to":"dev0.out3"},
+    {"from":"dev2.in3","to":"dev4.out0"}
+  ]
+}
+
 const kDevices: Array<Device> = [
   SplitWord,
   JoinByte,
@@ -277,8 +403,12 @@ const kDevices: Array<Device> = [
   // RsffDevice,
   // DffDevice,
 
-  AluTestCircuit,
+  // AluTestCircuit,
   // RamTestDevice,
+
+  PC16Device,
+  CPUDevice,
+  CPUTestDevice,
 
   // Edit.
   {
@@ -305,8 +435,11 @@ function onload() {
     return
 
   let toolbox: Array<any> = [
+    {"type":"LED", "dataWidth": 16, "label": "LED16"},
+    {"type":"Toggle", "dataWidth": 16, "label": "Toggle16"},
+
     {"type":"RAM", "sizeBit": 8, "label": "RAM[256:8]"},
-    {"type":"Register", "dataWidth": 8, "label": "Register(8)"},
+    {"type":"Register", "dataWidth": 16, "label": "Register16"},
     {"type":"NAND"},
     {"type":"In"},
     {"type":"Out"},

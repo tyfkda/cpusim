@@ -157,19 +157,54 @@ const intValue = function(v?: number) { return isHot(v)? 1 : 0 }
 
 const createSwitchFactory = function(type: string) {
   return function(device: any) {
+    const dataWidth = device.deviceDef.dataWidth ?? 1
+
+    const unit = $s.unit
+    const super_getSize = device.getSize
+    device.getSize = function() {
+      var size = super_getSize()
+      return {width: unit * (dataWidth + 1), height: size.height}
+    }
+
     const in1 = device.addInput()
     const out1 = device.addOutput()
-    let on = (type == 'PushOff')
+    const ons = Array(dataWidth).fill(type == 'PushOff')
 
-    if (type == 'Toggle' && device.deviceDef.state) {
-      on = device.deviceDef.state.on
+    if (type == 'Toggle') {
+      if (Array.isArray(device.deviceDef?.state?.on)) {
+        const states = device.deviceDef.state.on
+        for (let i = 0; i < dataWidth; ++i) {
+          ons[i] = !!states[i]
+        }
+      } else if (device.deviceDef.state) {
+        ons.fill(device.deviceDef.state.on)
+      }
     }
     device.getState = function() {
-      return type == 'Toggle'? { on : on } : null
+      const on = dataWidth === 1 || ons.every(x => x === ons[0]) ? ons[0] : ons
+      return type == 'Toggle'? { on } : null
     }
 
+    const getValueAt = (vals: Array<any>|undefined, i: number, on: boolean, inputAvailable: boolean) => {
+      return on? (inputAvailable ? vals && vals[i] : 1) : null
+    }
     const updateOutput = function() {
-      out1.setValue(on? (in1.getOutput() != null ? in1.getValue() : 1) : null)
+      const inputAvailable = in1.getOutput() != null
+      if (dataWidth === 1) {
+        out1.setValue(ons[0]? (inputAvailable ? in1.getValue() : 1) : null)
+      } else {
+        const vals = in1.getValue()
+        const busValue = new Array(dataWidth)
+        let hotCount = 0
+        for (let i = 0; i < dataWidth; i += 1) {
+          const value = getValueAt(vals, i, ons[i], inputAvailable)
+          if (isHot(value) ) {
+            hotCount += 1
+          }
+          busValue[i] = value
+        }
+        out1.setValue((hotCount > 0)? busValue : null)
+      }
     }
     device.$ui.on('inputValueChange', updateOutput)
     updateOutput()
@@ -178,58 +213,74 @@ const createSwitchFactory = function(type: string) {
     device.createUI = function() {
       super_createUI()
       const size = device.getSize()
-      const $button = $s.createSVGElement('rect').
-          attr({x: size.width / 4, y: size.height / 4,
-                width: size.width / 2, height: size.height / 2,
-                rx: 2, ry: 2})
-      $button.addClass('simcir-basicset-switch-button')
-      if (type == 'Toggle' && on) {
-        $button.addClass('simcir-basicset-switch-button-pressed')
+      const $buttons = new Array(dataWidth)
+      const pressedClassName = 'simcir-basicset-switch-button-pressed'
+      const x0 = unit / 2
+      for (let i = 0; i < dataWidth; ++i) {
+        const x = x0 + (dataWidth - i - 1) * unit
+        const y = size.height / 4
+        const $button = $s.createSVGElement('rect').
+            attr({x, y,
+                  width: unit, height: unit,
+                  rx: 2, ry: 2})
+        $button[0].dataset.index = i
+        $button.addClass('simcir-basicset-switch-button')
+        if (type == 'Toggle' && ons[i]) {
+          $button.addClass(pressedClassName)
+        }
+        device.$ui.append($button)
+        $buttons[i] = $button
       }
-      device.$ui.append($button)
-      const button_mouseDownHandler = function(event: Event) {
+
+      const button_mouseDownHandler = function(this: any, event: Event) {
+        const index = Number(this.dataset.index)
+
         event.preventDefault()
         event.stopPropagation()
         if (type == 'PushOn') {
-          on = true
-          $button.addClass('simcir-basicset-switch-button-pressed')
+          ons[index] = true
         } else if (type == 'PushOff') {
-          on = false
-          $button.addClass('simcir-basicset-switch-button-pressed')
+          ons[index] = false
         } else if (type == 'Toggle') {
-          on = !on
-          $button.addClass('simcir-basicset-switch-button-pressed')
+          ons[index] = !ons[index]
         }
+        $(this).addClass(pressedClassName)
         updateOutput()
-        $(document).on('mouseup', button_mouseUpHandler)
-        $(document).on('touchend', button_mouseUpHandler)
+        $(document).on('mouseup', button_mouseUpHandler.bind(this))
+        $(document).on('touchend', button_mouseUpHandler.bind(this))
       }
-      const button_mouseUpHandler = function(_event: Event) {
+      const button_mouseUpHandler = function(this: any, _event: Event) {
+        const index = Number(this.dataset.index)
+        let remove = true
         if (type == 'PushOn') {
-          on = false
-          $button.removeClass('simcir-basicset-switch-button-pressed')
+          ons[index] = false
         } else if (type == 'PushOff') {
-          on = true
-          $button.removeClass('simcir-basicset-switch-button-pressed')
+          ons[index] = true
         } else if (type == 'Toggle') {
           // keep state
-          if (!on) {
-            $button.removeClass('simcir-basicset-switch-button-pressed')
-          }
+          remove = !ons[index]
         }
+        if (remove)
+          $(this).removeClass(pressedClassName)
         updateOutput()
-        $(document).off('mouseup', button_mouseUpHandler)
-        $(document).off('touchend', button_mouseUpHandler)
+        $(document).off('mouseup', button_mouseUpHandler.bind(this))
+        $(document).off('touchend', button_mouseUpHandler.bind(this))
       }
       device.$ui.on('deviceAdd', function() {
-        $s.enableEvents($button, true)
-        $button.on('mousedown', button_mouseDownHandler)
-        $button.on('touchstart', button_mouseDownHandler)
+        for (let i = 0; i < dataWidth; ++i) {
+          const $button = $buttons[i]
+          $s.enableEvents($button, true)
+          $button.on('mousedown', button_mouseDownHandler)
+          $button.on('touchstart', button_mouseDownHandler)
+        }
       })
       device.$ui.on('deviceRemove', function() {
-        $s.enableEvents($button, false)
-        $button.off('mousedown', button_mouseDownHandler)
-        $button.off('touchstart', button_mouseDownHandler)
+        for (let i = 0; i < dataWidth; ++i) {
+          const $button = $buttons[i]
+          $s.enableEvents($button, false)
+          $button.off('mousedown', button_mouseDownHandler)
+          $button.off('touchstart', button_mouseDownHandler)
+        }
       })
       device.$ui.addClass('simcir-basicset-switch')
     }
@@ -299,6 +350,15 @@ $s.registerDevice('DC', function(device: any) {
 
 // register simple LED
 $s.registerDevice('LED', function(device: any) {
+  const dataWidth = device.deviceDef.dataWidth ?? 1
+
+  const unit = $s.unit
+  const super_getSize = device.getSize
+  device.getSize = function() {
+    var size = super_getSize()
+    return {width: unit * (dataWidth + 1), height: size.height}
+  }
+
   const in1 = device.addInput()
   const super_createUI = device.createUI
   device.createUI = function() {
@@ -309,19 +369,37 @@ $s.registerDevice('LED', function(device: any) {
     const bLoColor = multiplyColor(hiColor, bgColor, 0.2)
     const bHiColor = multiplyColor(hiColor, bgColor, 0.8)
     const size = device.getSize()
-    const $ledbase = $s.createSVGElement('circle').
-        attr({cx: size.width / 2, cy: size.height / 2, r: size.width / 4}).
-        attr('stroke', 'none').
-        attr('fill', bLoColor)
-    device.$ui.append($ledbase)
-    const $led = $s.createSVGElement('circle').
-        attr({cx: size.width / 2, cy: size.height / 2, r: size.width / 4 * 0.8}).
-        attr('stroke', 'none').
-        attr('fill', loColor)
-    device.$ui.append($led)
+    const r = unit / 2
+    const $ledbases = new Array(dataWidth)
+    const $leds = new Array(dataWidth)
+    const x0 = unit, cy = size.height / 2
+    for (let i = 0; i < dataWidth; ++i) {
+      const cx = x0 + unit * (dataWidth - i - 1)
+      const $ledbase = $s.createSVGElement('circle').
+          attr({cx, cy, r}).
+          attr('stroke', 'none').
+          attr('fill', bLoColor)
+      device.$ui.append($ledbase)
+      const $led = $s.createSVGElement('circle').
+          attr({cx, cy, r: r * 0.8}).
+          attr('stroke', 'none').
+          attr('fill', loColor)
+      device.$ui.append($led)
+      $ledbases[i] = $ledbase
+      $leds[i] = $led
+    }
+    const isHotAt = (vals: any, i: number) => {
+      const val = Array.isArray(vals) ? vals[i] : vals
+      return isHot(val)
+    }
     device.$ui.on('inputValueChange', function() {
-      $ledbase.attr('fill', isHot(in1.getValue() )? bHiColor : bLoColor)
-      $led.attr('fill', isHot(in1.getValue() )? hiColor : loColor)
+      const vals = in1.getValue()
+      for (let i = 0; i < dataWidth; ++i) {
+        const $ledbase = $ledbases[i]
+        const $led = $leds[i]
+        $ledbase.attr('fill', isHotAt(vals, i)? bHiColor : bLoColor)
+        $led.attr('fill', isHotAt(vals, i)? hiColor : loColor)
+      }
     })
     device.doc = {
       params: [
@@ -528,10 +606,8 @@ $s.registerDevice('RAM', function(device: any) {
   const dataWidth = device.deviceDef.dataWidth ?? 8
   const sizeBit = device.deviceDef.sizeBits ?? 8
 
-  device.halfPitch = true
-  device.addInput('In')
-  for (let i = 0; i < sizeBit; ++i)
-    device.addInput(`adr${i}`)
+  device.addInput(`In:${dataWidth}`)
+  device.addInput(`adr:${sizeBit}`)
   device.addInput('load')
   device.addInput('CLK')
   device.addOutput()
@@ -545,8 +621,8 @@ $s.registerDevice('RAM', function(device: any) {
 
   const InIdx = 0
   const AdrIdx = 1
-  const LoadIdx = sizeBit + 1
-  const ClkIdx = sizeBit + 2
+  const LoadIdx = 2
+  const ClkIdx = 3
 
   const ram = (dataWidth <=  8 ? new  Uint8Array(1 << sizeBit) :
                dataWidth <= 16 ? new Uint16Array(1 << sizeBit) :
@@ -555,11 +631,14 @@ $s.registerDevice('RAM', function(device: any) {
     device.deviceDef.initializer(ram)
   }
 
-  const getAddress = (inputs: Array<any>) => {
+  const getAddress = (inputs: any) => {
+    const vals = inputs.getValue()
     let adr = 0
-    for (let i = 0; i < sizeBit; ++i) {
-      const v = intValue(inputs[i + AdrIdx].getValue())
-      adr |= v << i
+    if (vals) {
+      for (let i = 0; i < sizeBit; ++i) {
+        const v = intValue(vals[i])
+        adr |= v << i
+      }
     }
     return adr
   }
@@ -579,11 +658,12 @@ $s.registerDevice('RAM', function(device: any) {
   let prevclk = 1
   device.$ui.on('inputValueChange', function() {
     const val = inputs[InIdx].getValue()
-    const adr = getAddress(inputs)
+    const adr = getAddress(inputs[AdrIdx])
     const load = intValue(inputs[LoadIdx].getValue())
     const CLK = intValue(inputs[ClkIdx].getValue())
-    if (load && CLK && !prevclk) {
-      ram[adr] = extractValue(val)
+    if (load) {
+      if (CLK && !prevclk)
+        ram[adr] = extractValue(val)
       outputs[0].setValue(val)
     } else {
       const v = ram[adr]

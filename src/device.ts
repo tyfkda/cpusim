@@ -1774,3 +1774,53 @@ export const RAM16Device: Device = {
     {"from":"dev35.in5","to":"dev1.out0"}
   ]
 }
+
+export const PC16Device: Device = {
+  name: 'PC16',
+  width:800,
+  height:400,
+  noRender: true,
+  "devices":[
+    {"type":"Toggle","id":"dev0","x":40,"y":256,"label":"Toggle","state":{"on":true}},
+    {"type":"Register","dataWidth":16,"label":"Register16","id":"dev1","x":456,"y":224},
+    {"type":"Toggle","id":"dev2","x":40,"y":104,"label":"Toggle","state":{"on":false}},
+    {"type":"Toggle","id":"dev3","x":40,"y":152,"label":"Toggle","state":{"on":false}},
+    {"type":"In","id":"dev4","x":88,"y":104,"label":"reset"},
+    {"type":"In","id":"dev5","x":88,"y":152,"label":"load"},
+    {"type":"In","id":"dev6","x":88,"y":200,"label":"inc"},
+    {"type":"OR","id":"dev7","x":152,"y":128,"label":"OR"},
+    {"type":"Toggle","id":"dev8","x":40,"y":200,"label":"Toggle","state":{"on":true}},
+    {"type":"OR","id":"dev9","x":200,"y":152,"label":"OR"},
+    {"type":"Out","id":"dev10","x":536,"y":232,"label":"Out"},
+    {"type":"Toggle","dataWidth":16,"label":"Toggle16","id":"dev11","x":32,"y":312,"state":{"on":[false,false,false,false,false,false,false,false,false,false,false,false,true,true,true,true]}},
+    {"type":"LED","dataWidth":16,"label":"LED16","id":"dev12","x":328,"y":312},
+    {"type":"In","id":"dev13","x":40,"y":24,"label":"In"},
+    {"type":"In","id":"dev14","x":88,"y":256,"label":"CLK"},
+    {"type":"Mux2Way16","id":"dev15","x":352,"y":72,"label":"Mux2Way16"},
+    {"type":"Mux2Way16","id":"dev16","x":456,"y":104,"label":"Mux2Way16"},
+    {"type":"Add16","id":"dev17","x":240,"y":48,"label":"Add16"}
+  ],
+  "connectors":[
+    {"from":"dev1.in0","to":"dev16.out0"},
+    {"from":"dev1.in1","to":"dev9.out0"},
+    {"from":"dev1.in2","to":"dev14.out0"},
+    {"from":"dev4.in0","to":"dev2.out0"},
+    {"from":"dev5.in0","to":"dev3.out0"},
+    {"from":"dev6.in0","to":"dev8.out0"},
+    {"from":"dev7.in0","to":"dev4.out0"},
+    {"from":"dev7.in1","to":"dev5.out0"},
+    {"from":"dev9.in0","to":"dev7.out0"},
+    {"from":"dev9.in1","to":"dev6.out0"},
+    {"from":"dev10.in0","to":"dev1.out0"},
+    {"from":"dev12.in0","to":"dev10.out0"},
+    {"from":"dev13.in0","to":"dev11.out0"},
+    {"from":"dev14.in0","to":"dev0.out0"},
+    {"from":"dev15.in0","to":"dev17.out0"},
+    {"from":"dev15.in1","to":"dev13.out0"},
+    {"from":"dev15.in2","to":"dev5.out0"},
+    {"from":"dev16.in0","to":"dev15.out0"},
+    {"from":"dev16.in2","to":"dev4.out0"},
+    {"from":"dev17.in0","to":"dev6.out0"},
+    {"from":"dev17.in1","to":"dev1.out0"}
+  ]
+}
