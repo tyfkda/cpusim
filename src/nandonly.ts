@@ -536,6 +536,7 @@ $s.registerDevice('Register', function(device: any) {
   device.addInput('In')
   device.addInput('load')
   device.addInput('CLK')
+  device.addInput('force')
   device.addOutput()
 
   const unit = $s.unit
@@ -548,6 +549,7 @@ $s.registerDevice('Register', function(device: any) {
   const InIdx = 0
   const LoadIdx = 1
   const ClkIdx = 2
+  const ForceIdx = 3
 
   const extractValue = (vals?: Array<any>) => {
     let value = 0
@@ -563,13 +565,14 @@ $s.registerDevice('Register', function(device: any) {
   const inputs = device.getInputs()
   const outputs = device.getOutputs()
   let value = 0 | 0
-  let prevclk = 1
+  let prevclk = true
   const valueArray = Array(dataWidth).fill(null)
   device.$ui.on('inputValueChange', function() {
     const val = inputs[InIdx].getValue()
-    const load = intValue(inputs[LoadIdx].getValue())
-    const CLK = intValue(inputs[ClkIdx].getValue())
-    if (load && CLK && !prevclk) {
+    const load = inputs[LoadIdx].getValue()
+    const CLK = inputs[ClkIdx].getValue()
+    const force = inputs[ForceIdx].getValue()
+    if ((load && CLK && !prevclk) || force) {
       value = extractValue(val)
       outputs[0].setValue(val)
     } else {
@@ -604,10 +607,23 @@ $s.registerDevice('Register', function(device: any) {
 
 $s.registerDevice('RAM', function(device: any) {
   const dataWidth = device.deviceDef.dataWidth ?? 8
-  const sizeBit = device.deviceDef.sizeBits ?? 8
+  const sizeBits = device.deviceDef.sizeBits ?? 8
+  let ram: Array<number> | Int8Array | Int16Array | Int32Array
+  if (device.deviceDef.contents != null) {
+    ram = device.deviceDef.contents
+  } else if (dataWidth <=  8) {
+    ram = new  Int8Array(1 << sizeBits)
+  } else if (dataWidth <= 16) {
+    ram = new Int16Array(1 << sizeBits)
+  } else if (dataWidth <= 32) {
+    ram = new Int32Array(1 << sizeBits)
+  } else {
+    ram = Array(1 << sizeBits).fill(0)
+  }
+  delete device.deviceDef.contents  // シリアライズに含めたくないので削除
 
   device.addInput(`In:${dataWidth}`)
-  device.addInput(`adr:${sizeBit}`)
+  device.addInput(`adr:${sizeBits}`)
   device.addInput('load')
   device.addInput('CLK')
   device.addOutput()
@@ -624,9 +640,6 @@ $s.registerDevice('RAM', function(device: any) {
   const LoadIdx = 2
   const ClkIdx = 3
 
-  const ram = (dataWidth <=  8 ? new  Uint8Array(1 << sizeBit) :
-               dataWidth <= 16 ? new Uint16Array(1 << sizeBit) :
-               dataWidth <= 32 ? new Uint32Array(1 << sizeBit) : Array(1 << sizeBit).fill(0))
   if (device.deviceDef.initializer != null) {
     device.deviceDef.initializer(ram)
   }
@@ -635,7 +648,7 @@ $s.registerDevice('RAM', function(device: any) {
     const vals = inputs.getValue()
     let adr = 0
     if (vals) {
-      for (let i = 0; i < sizeBit; ++i) {
+      for (let i = 0; i < sizeBits; ++i) {
         const v = intValue(vals[i])
         adr |= v << i
       }
@@ -655,15 +668,14 @@ $s.registerDevice('RAM', function(device: any) {
 
   const inputs = device.getInputs()
   const outputs = device.getOutputs()
-  let prevclk = 1
+  let prevclk = true
   device.$ui.on('inputValueChange', function() {
     const val = inputs[InIdx].getValue()
     const adr = getAddress(inputs[AdrIdx])
-    const load = intValue(inputs[LoadIdx].getValue())
-    const CLK = intValue(inputs[ClkIdx].getValue())
-    if (load) {
-      if (CLK && !prevclk)
-        ram[adr] = extractValue(val)
+    const load = inputs[LoadIdx].getValue()
+    const CLK = inputs[ClkIdx].getValue()
+    if (CLK && !prevclk && load) {
+      ram[adr] = extractValue(val)
       outputs[0].setValue(val)
     } else {
       const v = ram[adr]
@@ -671,6 +683,67 @@ $s.registerDevice('RAM', function(device: any) {
       outputs[0].setValue(outs)
     }
     prevclk = CLK
+  })
+  const super_createUI = device.createUI
+  device.createUI = function() {
+    super_createUI()
+    // const size = device.getSize()
+    // const g = $s.graphics(device.$ui)
+    // g.attr['class'] = 'simcir-basicset-symbol'
+    // draw(g,
+    //      (size.width - unit) / 2,
+    //      (size.height - unit) / 2,
+    //      unit, unit)
+    // if (op != null) {
+      device.doc = {
+        params: [
+          {name: 'numInputs', type: 'number',
+            defaultValue: 2,
+            description: 'number of inputs.'}
+        ],
+        code: `{"type":"${device.deviceDef.type}","numInputs":2}`
+      }
+    // }
+  }
+})
+
+$s.registerDevice('ROM', function(device: any) {
+  const dataWidth = device.deviceDef.dataWidth ?? 8
+  const sizeBits = device.deviceDef.sizeBits ?? 8
+  const contents = device.deviceDef.contents
+  delete device.deviceDef.contents  // シリアライズに含めたくないので削除
+
+  device.addInput(`adr:${sizeBits}`)
+  device.addOutput()
+
+  const unit = $s.unit
+  const super_getSize = device.getSize
+  device.getSize = function() {
+    var size = super_getSize()
+    return {width: unit * 4, height: size.height}
+  }
+
+  const AdrIdx = 0
+
+  const getAddress = (inputs: any) => {
+    const vals = inputs.getValue()
+    let adr = 0
+    if (vals) {
+      for (let i = 0; i < sizeBits; ++i) {
+        const v = intValue(vals[i])
+        adr |= v << i
+      }
+    }
+    return adr
+  }
+
+  const inputs = device.getInputs()
+  const outputs = device.getOutputs()
+  device.$ui.on('inputValueChange', function() {
+    const adr = getAddress(inputs[AdrIdx])
+    const v = contents[adr]
+    const outs = [...Array(dataWidth)].map((_, i) => (v & (1 << i)) !== 0 ? 1 : null)
+    outputs[0].setValue(outs)
   })
   const super_createUI = device.createUI
   device.createUI = function() {

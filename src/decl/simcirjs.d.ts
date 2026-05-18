@@ -10,6 +10,7 @@ declare module 'simcirjs' {
     enableEvents(elem: any, enable: boolean)
     graphics(elem: any): Graphic
     registerDevice(type: string, factory: any, deprecated?: boolean)
+    controller($ui: any, controller?: any): any
   }
 
   declare const simcir: SimcirJS

@@ -67,7 +67,6 @@ const kDevices: Array<Device> = [
     name: 'ALU8',
     width: 770,
     height: 500,
-    halfPitch: true,
     "devices":[
       {"type":"In","id":"dev0","x":24,"y":368,"label":"f"},
       {"type":"In","id":"dev1","x":24,"y":416,"label":"no"},
@@ -207,6 +206,9 @@ function appendChildElement(parent: HTMLElement, elementType: string,
   return elem
 }
 
+const $s = simcir
+const $ = $s.$
+
 function onload() {
   let toolbox = [
     {"type":"NAND"},
@@ -228,7 +230,7 @@ function onload() {
     if (device.name != null) {
       const name = device.name
       if (!device.noRegister)
-        simcir.registerDevice(name, device)
+        $s.registerDevice(name, device)
       if (!device.noToolbox)
         nextToolbox = [{type: name}].concat(toolbox)
     }
@@ -242,7 +244,7 @@ function onload() {
         div.classList.add('simcir')
         div.style.width = '100%'
         div.style.height = '100%'
-        simcir.setupSimcir([div], AluTestCircuit)
+        $s.setupSimcir($(div), AluTestCircuit)
       })
     })
   }

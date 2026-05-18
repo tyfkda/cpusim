@@ -6,3 +6,96 @@ $BG_COLOR: #ddd;
 body {
   background-color: $BG_COLOR;
 }
+
+.fixed-font {
+  font-family: Menlo, Monaco, 'Courier New', monospace;
+}
+
+.draggable {
+  cursor: move;
+  user-select: none;
+}
+
+.wnd-frame {
+  background-color: #eee;
+  border: 1px solid black;
+  box-sizing: border-box;
+  box-shadow: 0 0 8px;
+}
+
+.wnd-title {
+  background-color: blue;
+  color: white;
+  padding: 4px 12px;
+  border-bottom: 1px solid black;
+  height: 24px;
+  font-weight: bold;
+}
+
+.wnd-content {
+  background-color: #eee;
+  box-sizing: border-box;
+  position: absolute;
+  inset: 24px 0 0;
+}
+
+.inst.current {
+  color: white;
+  background-color: green;
+}
+
+.disasm-wnd {
+  width: 220px;
+  height: 200px;
+  position: absolute;
+  white-space: pre-wrap;
+}
+
+.register-wnd {
+  width: 100px;
+  height: 80px;
+  position: absolute;
+  white-space: pre-wrap;
+}
+
+.memory-wnd {
+  width: 140px;
+  height: 200px;
+  position: absolute;
+  white-space: pre-wrap;
+}
+
+@keyframes flash {
+  0% { opacity: 50%; }
+  100% { opacity: 0%; }
+}
+
+.flash-element {
+  position: relative;
+}
+
+.flash-element::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #eeee00;
+  opacity: 0;
+  pointer-events: none;
+  animation: flash 0.4s ease-in forwards;
+}
+
+#main {
+  position: relative;
+  width: 1202px;
+  height: 902px
+}
+
+.btn {
+  cursor: pointer;
+}
+.btn:hover {
+  background-color: #eee;
+}
