@@ -116,84 +116,36 @@ const kDevices: Array<Device> = [
 ]
 
 const AluTestCircuit = {
-  width:700,
-  height:600,
+  width:600,
+  height:500,
   noToolbox: true,
   showToolbox:false,
   "devices":[
-    {"type":"BusOut","id":"dev0","x":440,"y":24,"label":"BusOut"},
-    {"type":"BusIn","id":"dev1","x":448,"y":392,"label":"BusIn"},
-    {"type":"LED","id":"dev2","x":336,"y":488,"label":"o7"},
-    {"type":"LED","id":"dev3","x":368,"y":488,"label":"o6"},
-    {"type":"LED","id":"dev4","x":400,"y":488,"label":"o5"},
-    {"type":"LED","id":"dev5","x":432,"y":488,"label":"o4"},
-    {"type":"LED","id":"dev6","x":464,"y":488,"label":"o3"},
-    {"type":"LED","id":"dev7","x":496,"y":488,"label":"o2"},
-    {"type":"LED","id":"dev8","x":528,"y":488,"label":"o1"},
-    {"type":"LED","id":"dev9","x":560,"y":488,"label":"o0"},
-    {"type":"BusOut","id":"dev10","x":440,"y":112,"label":"BusOut"},
-    {"type":"LED","id":"dev11","x":448,"y":296,"label":"Zero"},
-    {"type":"LED","id":"dev12","x":448,"y":344,"label":"Negative"},
-    {"type":"Toggle","id":"dev13","x":136,"y":24,"label":"x7","state":{"on":false}},
-    {"type":"Toggle","id":"dev14","x":168,"y":24,"label":"x6","state":{"on":false}},
-    {"type":"Toggle","id":"dev15","x":200,"y":24,"label":"x5","state":{"on":true}},
-    {"type":"Toggle","id":"dev16","x":232,"y":24,"label":"x4","state":{"on":true}},
-    {"type":"Toggle","id":"dev17","x":264,"y":24,"label":"x3","state":{"on":false}},
-    {"type":"Toggle","id":"dev18","x":296,"y":24,"label":"x2","state":{"on":false}},
-    {"type":"Toggle","id":"dev19","x":328,"y":24,"label":"x1","state":{"on":false}},
-    {"type":"Toggle","id":"dev20","x":360,"y":24,"label":"x0","state":{"on":true}},
-    {"type":"Toggle","id":"dev21","x":136,"y":112,"label":"y7","state":{"on":false}},
-    {"type":"Toggle","id":"dev22","x":168,"y":112,"label":"y6","state":{"on":true}},
-    {"type":"Toggle","id":"dev23","x":200,"y":112,"label":"y5","state":{"on":true}},
-    {"type":"Toggle","id":"dev24","x":232,"y":112,"label":"y4","state":{"on":false}},
-    {"type":"Toggle","id":"dev25","x":264,"y":112,"label":"y3","state":{"on":false}},
-    {"type":"Toggle","id":"dev26","x":296,"y":112,"label":"y2","state":{"on":true}},
-    {"type":"Toggle","id":"dev27","x":328,"y":112,"label":"y1","state":{"on":true}},
-    {"type":"Toggle","id":"dev28","x":360,"y":112,"label":"y0","state":{"on":true}},
-    {"type":"Toggle","id":"dev29","x":80,"y":216,"label":"zx","state":{"on":false}},
-    {"type":"Toggle","id":"dev30","x":80,"y":264,"label":"nx","state":{"on":false}},
-    {"type":"Toggle","id":"dev31","x":80,"y":320,"label":"zy","state":{"on":false}},
-    {"type":"Toggle","id":"dev32","x":80,"y":368,"label":"ny","state":{"on":false}},
-    {"type":"Toggle","id":"dev33","x":80,"y":432,"label":"f","state":{"on":true}},
-    {"type":"Toggle","id":"dev34","x":80,"y":480,"label":"no","state":{"on":false}},
-    {"type":"ALU8","id":"dev35","x":240,"y":280,"label":"ALU8"}
+    {"type":"LED","id":"dev0","x":408,"y":256,"label":"Zero"},
+    {"type":"LED","id":"dev1","x":408,"y":304,"label":"Negative"},
+    {"type":"Toggle","id":"dev2","x":80,"y":80,"label":"zx","state":{"on":false}},
+    {"type":"Toggle","id":"dev3","x":80,"y":128,"label":"nx","state":{"on":false}},
+    {"type":"Toggle","id":"dev4","x":80,"y":248,"label":"zy","state":{"on":false}},
+    {"type":"Toggle","id":"dev5","x":80,"y":296,"label":"ny","state":{"on":false}},
+    {"type":"Toggle","id":"dev6","x":80,"y":360,"label":"f","state":{"on":true}},
+    {"type":"Toggle","id":"dev7","x":80,"y":408,"label":"no","state":{"on":false}},
+    {"type":"ALU8","id":"dev8","x":240,"y":192,"label":"ALU8"},
+    {"type":"Toggle","dataWidth":8,"id":"dev9","x":24,"y":24,"label":"x","state":{"on":false}},
+    {"type":"LED","dataWidth":8,"id":"dev10","x":352,"y":208,"label":"result"},
+    {"type":"Toggle","dataWidth":8,"id":"dev11","x":24,"y":192,"label":"y","state":{"on":false}}
   ],
   "connectors":[
-    {"from":"dev0.in0","to":"dev20.out0"},
-    {"from":"dev0.in1","to":"dev19.out0"},
-    {"from":"dev0.in2","to":"dev18.out0"},
-    {"from":"dev0.in3","to":"dev17.out0"},
-    {"from":"dev0.in4","to":"dev16.out0"},
-    {"from":"dev0.in5","to":"dev15.out0"},
-    {"from":"dev0.in6","to":"dev14.out0"},
-    {"from":"dev0.in7","to":"dev13.out0"},
-    {"from":"dev1.in0","to":"dev35.out0"},
-    {"from":"dev2.in0","to":"dev1.out7"},
-    {"from":"dev3.in0","to":"dev1.out6"},
-    {"from":"dev4.in0","to":"dev1.out5"},
-    {"from":"dev5.in0","to":"dev1.out4"},
-    {"from":"dev6.in0","to":"dev1.out3"},
-    {"from":"dev7.in0","to":"dev1.out2"},
-    {"from":"dev8.in0","to":"dev1.out1"},
-    {"from":"dev9.in0","to":"dev1.out0"},
-    {"from":"dev10.in0","to":"dev28.out0"},
-    {"from":"dev10.in1","to":"dev27.out0"},
-    {"from":"dev10.in2","to":"dev26.out0"},
-    {"from":"dev10.in3","to":"dev25.out0"},
-    {"from":"dev10.in4","to":"dev24.out0"},
-    {"from":"dev10.in5","to":"dev23.out0"},
-    {"from":"dev10.in6","to":"dev22.out0"},
-    {"from":"dev10.in7","to":"dev21.out0"},
-    {"from":"dev11.in0","to":"dev35.out1"},
-    {"from":"dev12.in0","to":"dev35.out2"},
-    {"from":"dev35.in0","to":"dev0.out0"},
-    {"from":"dev35.in1","to":"dev29.out0"},
-    {"from":"dev35.in2","to":"dev30.out0"},
-    {"from":"dev35.in3","to":"dev10.out0"},
-    {"from":"dev35.in4","to":"dev31.out0"},
-    {"from":"dev35.in5","to":"dev32.out0"},
-    {"from":"dev35.in6","to":"dev33.out0"},
-    {"from":"dev35.in7","to":"dev34.out0"}
+    {"from":"dev0.in0","to":"dev8.out1"},
+    {"from":"dev1.in0","to":"dev8.out2"},
+    {"from":"dev8.in0","to":"dev9.out0"},
+    {"from":"dev8.in1","to":"dev2.out0"},
+    {"from":"dev8.in2","to":"dev3.out0"},
+    {"from":"dev8.in3","to":"dev11.out0"},
+    {"from":"dev8.in4","to":"dev4.out0"},
+    {"from":"dev8.in5","to":"dev5.out0"},
+    {"from":"dev8.in6","to":"dev6.out0"},
+    {"from":"dev8.in7","to":"dev7.out0"},
+    {"from":"dev10.in0","to":"dev8.out0"}
   ]
 }
 
@@ -234,6 +186,14 @@ function onload() {
       if (!device.noToolbox)
         nextToolbox = [{type: name}].concat(toolbox)
     }
+
+    const width = device.width ?? 600
+    const height = device.height ?? 150
+    if (device.width == null)
+      device.width = width
+    if (device.height == null)
+      device.height = height
+
     toolbox = nextToolbox
   }
 

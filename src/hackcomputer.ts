@@ -492,6 +492,14 @@ function onload() {
       if (!device.noToolbox)
         nextToolbox = [{type: name}].concat(toolbox)
     }
+
+    const width = device.width ?? 600
+    const height = device.height ?? 150
+    if (device.width == null)
+      device.width = width
+    if (device.height == null)
+      device.height = height
+
     toolbox = nextToolbox
   }
 

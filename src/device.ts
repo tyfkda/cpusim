@@ -150,6 +150,7 @@ export const JoinByte: Device = {
 // NOT
 export const NotDevice: Device = {
   name: 'NOT',
+  height: 100,
   noRender: true,
   // Custom draw
   chipWidth: 2,
