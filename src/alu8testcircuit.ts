@@ -116,8 +116,8 @@ const kDevices: Array<Device> = [
 ]
 
 const AluTestCircuit = {
-  width:600,
-  height:500,
+  width:900,
+  height:700,
   noToolbox: true,
   showToolbox:false,
   "devices":[
@@ -160,6 +160,10 @@ function appendChildElement(parent: HTMLElement, elementType: string,
 
 const $s = simcir
 const $ = $s.$
+
+function isInsideIframe(): boolean {
+  return window.parent !== window
+}
 
 function onload() {
   let toolbox = [
@@ -204,6 +208,10 @@ function onload() {
         div.classList.add('simcir')
         div.style.width = '100%'
         div.style.height = '100%'
+
+        // iframeで埋め込まれてない場合はツールボックスを表示させる
+        AluTestCircuit.showToolbox = !isInsideIframe()
+
         $s.setupSimcir($(div), AluTestCircuit)
       })
     })

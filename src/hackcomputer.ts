@@ -35,6 +35,8 @@ import {
   CZeroFlip8Device,
   CZeroFlip16Device,
   AluDevice,
+  RsffDevice,
+  DffDevice,
   PC16Device,
 } from './device'
 import { Util } from './util'
@@ -43,6 +45,7 @@ const CPUDevice: Device = {
   name: 'CPU',
   width: 1024,
   height: 800,
+  noToolbox: true,
   "devices":[
     {"type":"In","id":"dev0","x":64,"y":160,"label":"inst"},
     {"type":"Register","dataWidth":16,"label":"A:Register16","id":"dev1","x":368,"y":280},
@@ -180,8 +183,8 @@ const kDevices: Array<Device> = [
   CZeroFlip8Device,
   CZeroFlip16Device,
   AluDevice,
-  // RsffDevice,
-  // DffDevice,
+  RsffDevice,
+  DffDevice,
 
   // AluTestCircuit,
   // RamTestDevice,
@@ -197,7 +200,6 @@ const ComputerDevice: Device = {
   name: 'Computer',
   width: 1200,
   height: 900,
-  showToolbox: false,
   "devices":[
     {"type":"RAM","sizeBits":15,"dataWidth":16,"label":"RAM","id":"dev0","x":320,"y":48,contents:ramContents},
     {"type":"ROM","sizeBits":15,"dataWidth":16,"label":"PROG","id":"dev1","x":96,"y":16,contents:romContents},
@@ -231,12 +233,6 @@ function appendChildElement(parent: HTMLElement, elementType: string,
   parent.appendChild(elem)
   return elem
 }
-
-const $s = simcir
-const $ = $s.$
-
-const isHot = function(v?: number) { return v != null }
-const intValue = function(v?: number) { return isHot(v)? 1 : 0 }
 
 const kCompTable = new Map<number, string>([
   [0x2a, '0'],
@@ -467,6 +463,16 @@ function loadHackFile(binText: string, romContents: Int16Array): number|null {
   }
 }
 
+const $s = simcir
+const $ = $s.$
+
+const isHot = function(v?: number) { return v != null }
+const intValue = function(v?: number) { return isHot(v)? 1 : 0 }
+
+function isInsideIframe(): boolean {
+  return window.parent !== window
+}
+
 function onload() {
   let toolbox = [
     {"type":"NAND"},
@@ -513,6 +519,10 @@ function onload() {
           width: '100%',
           height: '100%',
         })
+
+        // iframeで埋め込まれてない場合はツールボックスを表示させる
+        ComputerDevice.showToolbox = !isInsideIframe()
+
         circuit = $s.setupSimcir($(div), ComputerDevice)
       })
     })
@@ -544,14 +554,16 @@ function onload() {
         }
       }
 
+      const leftPos = isInsideIframe() ? 0 : 120
+
       // Disassemble.
       const disasmWnd = (() => {
         const {base, title, content} = createWindowElement(mainElem, 'ASM')
         base.classList.add('disasm-wnd')
         base.classList.add('fixed-font')
         Util.setStyles(base, {
-          left: '10px',
-          top: '250px',
+          left: `${leftPos + 310}px`,
+          top: '260px',
         })
         Util.setStyles(content, {
           padding: '8px',
@@ -603,8 +615,8 @@ function onload() {
         base.classList.add('register-wnd')
         base.classList.add('fixed-font')
         Util.setStyles(base, {
-          left: '280px',
-          top: '160px',
+          left: `${leftPos + 580}px`,
+          top: '170px',
         })
         Util.setStyles(content, {
           padding: '8px',
@@ -639,8 +651,8 @@ function onload() {
         base.classList.add('memory-wnd')
         base.classList.add('fixed-font')
         Util.setStyles(base, {
-          left: '240px',
-          top: '250px',
+          left: `${leftPos + 540}px`,
+          top: '260px',
         })
         Util.setStyles(content, {
           padding: '8px',
